@@ -1,0 +1,40 @@
+#!/bin/sh
+# 提交前闸门：拦住密钥、数据平台内容、部署配置与大文件。
+# 启用方式：git config core.hooksPath .githooks
+set -e
+
+fail=0
+
+# 1) 路径闸门：这些目录/文件属于本机私有部署，永远不能进仓库
+for f in $(git diff --cached --name-only --diff-filter=ACM); do
+  case "$f" in
+    deploy/*|infra/*|models/*|assets/*|data/*|projects/*|thumbs/*|*venv/*|*.pem|*.key|*.crt|*.htpasswd|*portal.secret*|*passwd*|config.json|run.log|*.mp4|*.png|*.jpg)
+      echo "[pre-commit] 禁止提交：$f" >&2
+      fail=1
+      ;;
+  esac
+done
+
+# 2) 内容闸门：密钥形态、数据平台口令与关键词
+PAT='sk-[A-Za-z0-9]{16,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|htpasswd'
+for f in $(git diff --cached --name-only --diff-filter=ACM); do
+  [ -f "$f" ] || continue
+  case "$f" in .gitignore|.githooks/*) continue ;; esac
+  if grep -nIE "$PAT" "$f" >/dev/null 2>&1; then
+    echo "[pre-commit] 含敏感内容：$f" >&2
+    grep -nIE "$PAT" "$f" | head -3 >&2
+    fail=1
+  fi
+done
+
+# 3) 体积闸门：单文件 2MB 以上先问清楚
+for f in $(git diff --cached --name-only --diff-filter=ACM); do
+  [ -f "$f" ] || continue
+  size=$(wc -c < "$f")
+  if [ "$size" -gt 2097152 ]; then
+    echo "[pre-commit] 文件过大（${size} 字节）：$f" >&2
+    fail=1
+  fi
+done
+
+[ "$fail" -eq 0 ] || { echo "[pre-commit] 已阻止提交，请先移除上述文件。" >&2; exit 1; }

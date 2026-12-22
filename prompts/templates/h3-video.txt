@@ -1,0 +1,6 @@
+{subject}在{setting}。
+全片一个主运镜：{camera}，一镜到底，不切换镜头。
+0-5 秒：{start}；声音：{audio_1}。
+5-10 秒：{motion}；镜头延续{camera}；声音：{audio_2}。
+10-15 秒：{payoff}；声音：{audio_3}。
+风格：{style}；人物面部与服装保持一致，无字幕、无水印。

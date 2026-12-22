@@ -1,0 +1,57 @@
+{
+  "version": 1,
+  "engines": {
+    "seedance-video": {
+      "module": "modules/seedance-video.md",
+      "template": "templates/seedance-video.txt",
+      "kind": "video",
+      "provider": "cloud",
+      "max_chars": 260,
+      "min_chars": 150
+    },
+    "seedream-image": {
+      "module": "modules/seedream-image.md",
+      "template": "templates/seedream-image.txt",
+      "kind": "image",
+      "provider": "cloud",
+      "max_chars": 160,
+      "min_chars": 60
+    },
+    "h3-video": {
+      "module": "modules/h3-video.md",
+      "template": "templates/h3-video.txt",
+      "kind": "video",
+      "provider": "local",
+      "max_chars": 260,
+      "min_chars": 150
+    },
+    "h3-image": {
+      "module": "modules/h3-image.md",
+      "template": "templates/h3-image.txt",
+      "kind": "image",
+      "provider": "local",
+      "max_chars": 160,
+      "min_chars": 60
+    }
+  },
+  "aliases": {
+    "seedance": "seedance-video",
+    "seedance-2.0-fast": "seedance-video",
+    "doubao-video": "seedance-video",
+    "seedream": "seedream-image",
+    "seedream-5.0-flash": "seedream-image",
+    "doubao-image": "seedream-image",
+    "tela": "h3-video",
+    "h3": "h3-video",
+    "minimax-h3": "h3-video",
+    "h3-image": "h3-image",
+    "tela-image": "h3-image",
+    "minimax-h3-image": "h3-image"
+  },
+  "forbidden": {
+    "h3-video": ["切至", "镜头2", "镜头 2", "分镜切换", "画面切到"],
+    "seedance-video": ["0-2秒", "0-3秒", "0–3 秒", "精确到帧"],
+    "h3-image": ["字幕", "水印", "logo"],
+    "seedream-image": ["字幕", "水印", "logo"]
+  }
+}

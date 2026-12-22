@@ -1,0 +1,6 @@
+{scene}。
+镜头 1：{shot1}。
+镜头 2：{shot2}。
+镜头 3：{shot3}。
+{dialogue}
+保持{anchors}全程一致；{style}；无字幕、无水印、无 Logo。

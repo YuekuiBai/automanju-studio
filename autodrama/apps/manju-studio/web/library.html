@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>素材库 · 工作台</title>
+<style>
+:root{color-scheme:dark;--bg:#0b0a09;--card:#171410;--line:#2e2820;--ink:#ece4d8;--muted:#9a8d7c;--accent:#c8863c}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(900px 420px at 15% -10%,#241b12,#0b0a09 60%);color:var(--ink);
+  font:14px/1.6 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+header{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:14px 22px;background:rgba(11,10,9,.9);border-bottom:1px solid var(--line);backdrop-filter:blur(10px)}
+h1{margin:0;font-size:16px;letter-spacing:.04em}
+h1 a{color:var(--accent);text-decoration:none;font-weight:400;font-size:12px;margin-left:10px}
+.count{color:var(--muted);font-size:12px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.chips button{padding:5px 11px;border-radius:999px;border:1px solid var(--line);background:transparent;
+  color:var(--muted);font-size:12px;cursor:pointer}
+.chips button.on{border-color:var(--accent);color:#f3e7d5;background:rgba(200,134,60,.16)}
+main{padding:18px 22px 90px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(238px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.card video,.card img{display:block;width:100%;height:170px;object-fit:contain;background:#000}
+.thumb{position:relative;display:block;height:170px;background:#000;cursor:pointer}
+.thumb img{height:100%;cursor:pointer}
+.play{position:absolute;left:50%;top:50%;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.72);color:#fff;font-size:17px;
+  line-height:42px;text-align:center;pointer-events:none;backdrop-filter:blur(2px)}
+.meta{padding:8px 10px;font-size:11.5px;color:var(--muted)}
+.meta b{display:block;color:var(--ink);font-weight:600;font-size:12px;margin-bottom:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta .time{display:block;margin-bottom:2px;color:#b9a488;font-variant-numeric:tabular-nums}
+.tag{display:inline-block;margin-right:5px;padding:0 6px;border-radius:999px;font-size:10px;
+  border:1px solid rgba(120,170,200,.35);color:#9fc4d8}
+.tag.shot{border-color:rgba(200,134,60,.45);color:#e0b070}
+.empty{color:var(--muted);padding:40px 0;text-align:center}
+nav#portal-nav{position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;align-items:center;
+  gap:4px;padding:5px;border-radius:12px;background:rgba(24,20,17,.92);border:1px solid rgba(200,134,60,.35);
+  box-shadow:0 8px 24px rgba(0,0,0,.4);font-size:12px;backdrop-filter:blur(8px)}
+nav#portal-nav a{padding:6px 10px;border-radius:8px;text-decoration:none;color:#c9b89f}
+nav#portal-nav a.on{color:#f0e4d2;background:rgba(200,134,60,.22);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <h1>素材库 <a href="/">← 返回工作台</a></h1>
+  <span class="count" id="count">加载中…</span>
+  <div class="chips" id="chips">
+    <button data-f="all" class="on">全部</button>
+    <button data-f="video">视频</button>
+    <button data-f="image">图片</button>
+    <button data-f="drama">漫剧工作台</button>
+    <button data-f="promo">宣传片</button>
+  </div>
+</header>
+<main><div class="grid" id="grid"></div></main>
+
+<nav id="portal-nav" style="position:fixed;right:18px;bottom:18px;z-index:2147483000;display:flex;align-items:center;gap:4px;padding:5px;border-radius:12px;background:rgba(24,20,17,.92);border:1px solid rgba(200,134,60,.35);box-shadow:0 8px 24px rgba(0,0,0,.4);font:12px/1.4 -apple-system,'PingFang SC','Microsoft YaHei',sans-serif;backdrop-filter:blur(8px)">
+      <a href="/" style="padding:6px 10px;border-radius:8px;text-decoration:none;color:#c9b89f">首页</a>
+      <a href="/studio" style="padding:6px 10px;border-radius:8px;text-decoration:none;color:#f0e4d2;background:rgba(200,134,60,.22);font-weight:600">工作台</a>
+      <a href="/toonflow" style="padding:6px 10px;border-radius:8px;text-decoration:none;color:#c9b89f">Toonflow</a>
+      <a href="/pool" style="padding:6px 10px;border-radius:8px;text-decoration:none;color:#c9b89f">云端</a>
+    </nav>
+
+<script>
+const imgExt = /\.(png|jpe?g|webp)$/i;
+// 旧进程返回的素材没有 category 字段，先用归档目录名兜底
+const isPromo = (it) => it.category ? it.category === "promo"
+  : /^promo_archive_/.test(it.relpath || "");
+let items = [], filter = "all";
+const el = (s) => document.querySelector(s);
+const pad2 = (n) => String(n).padStart(2, "0");
+// 素材库每个图片/视频都展示生成时间；悬停显示到秒
+const fmtTime = (ts, withSeconds) => {
+  if (!ts) return "未知";
+  const d = new Date(ts * 1000);
+  const text = `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+  return withSeconds ? `${text}:${pad2(d.getSeconds())}` : text;
+};
+
+async function load(){
+  el("#count").textContent = "加载中…";
+  try{
+    const r = await fetch("/gw/api/gallery", {cache:"no-store"});
+    items = (await r.json()).items || [];
+  }catch(e){ items = []; }
+  render();
+}
+
+function render(){
+  const list = items.filter(it => {
+    const isImg = imgExt.test(it.filename);
+    if (filter === "video") return !isImg;
+    if (filter === "image") return isImg;
+    if (filter === "promo") return isPromo(it);
+    if (filter === "drama") return !isPromo(it);
+    return true;
+  });
+  const totalMB = (list.reduce((a,b)=>a+(b.size||0),0)/1e6).toFixed(0);
+  el("#count").textContent = `${list.length} / ${items.length} 个素材 · ${totalMB} MB`;
+  const grid = el("#grid");
+  if (!list.length){ grid.innerHTML = '<div class="empty">没有素材</div>'; return; }
+  grid.innerHTML = "";
+  // 首屏只渲染前 240 条，避免几千张图一次性插入
+  const LIMIT = 240;
+  for (const it of list.slice(0, LIMIT)){
+    const isImg = imgExt.test(it.filename);
+    const cat = isPromo(it) ? "宣传片"
+      : (it.source === "toonflow" ? "Toonflow" : "漫剧工作台");
+    const card = document.createElement("div");
+    card.className = "card";
+    const media = isImg
+      ? `<img loading="lazy" src="${it.url}" alt="">`
+      : `<div class="thumb"><img loading="lazy" decoding="async" src="${it.thumb || it.url}" alt=""><span class="play">▶</span></div>`;
+    card.innerHTML = `${media}
+      <div class="meta">
+        <b><span class="tag">${cat}</span>${it.shot?`<span class="tag shot">${it.shot}</span>`:""}${it.filename}</b>
+        <span class="time" title="生成于 ${fmtTime(it.mtime, true)}">生成于 ${fmtTime(it.mtime)}</span>
+        ${(it.size/1e6).toFixed(1)} MB · <a href="${it.url}" target="_blank" rel="noopener" style="color:#c8863c">打开</a>
+        · <a href="${it.url}${it.url.includes("?")?"&":"?"}download=1" download style="color:#c8863c">下载</a> · <button class="rn" style="background:none;border:0;color:#c8863c;cursor:pointer;font-size:11.5px;padding:0">重命名</button>
+      </div>`;
+    const th = card.querySelector(".thumb");
+    if (th){
+      // 点首帧才真正加载视频，播放器替换缩略图，避免整页同时拉几十个视频
+      th.onclick = () => {
+        const v = document.createElement("video");
+        v.src = it.url; v.controls = true; v.autoplay = true; v.playsInline = true;
+        v.style.height = "170px";
+        th.replaceWith(v);
+        v.play().catch(()=>{});
+      };
+    }
+    const rn = card.querySelector(".rn");
+    if (rn) rn.onclick = async () => {
+      const name = prompt("新文件名（含扩展名）", it.filename);
+      if (!name || name === it.filename) return;
+      const r = await fetch("/api/library/rename", {method:"POST", headers:{"Content-Type":"application/json"},
+        body: JSON.stringify({source: it.source || "workbench", relpath: it.relpath, name})});
+      if (r.ok) load(); else alert("重命名失败：" + (await r.text()).slice(0, 120));
+    };
+    grid.appendChild(card);
+  }
+  if (list.length > LIMIT){
+    const more = document.createElement("div");
+    more.className = "empty";
+    more.style.gridColumn = "1 / -1";
+    more.textContent = `共 ${list.length} 个，已显示前 ${LIMIT} 个；用上方筛选缩小范围`;
+    grid.appendChild(more);
+  }
+}
+
+el("#chips").addEventListener("click", e => {
+  const b = e.target.closest("button[data-f]");
+  if (!b) return;
+  filter = b.dataset.f;
+  document.querySelectorAll("#chips button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+load();
+</script>
+</body>
+</html>

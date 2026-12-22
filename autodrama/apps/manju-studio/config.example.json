@@ -1,0 +1,40 @@
+{
+  "llm": {
+    "provider": "local",
+    "base_url": "http://127.0.0.1:8000/v1",
+    "api_key": "",
+    "model": "Qwen4-35B-A3B",
+    "temperature": 0.85,
+    "timeout": 3600,
+    "language": "中文",
+    "autostart_container": "qwen4-35b-vllm"
+  },
+  "media": {
+    "provider": "local",
+    "local_base_url": "http://127.0.0.1:8100/gw",
+    "local_image_engine": "tela",
+    "image_steps": 6,
+    "local_video_engine": "tela",
+    "base_url": "http://127.0.0.1:8012",
+    "api_key": "",
+    "admin_key": "",
+    "image_model": "doubao-seedream-5.0-flash",
+    "video_model": "doubao-seedance-2.0-fast",
+    "execution_mode": "auto",
+    "reference_source": "unspecified",
+    "duration": 15,
+    "ratio": "16:9",
+    "min_interval_image": 0,
+    "min_interval_video": 0,
+    "max_retries": 2,
+    "dry_run": true,
+    "video_timeout": 1800,
+    "image_provider": "local",
+    "video_provider": "local",
+    "local_video_tier": "fast"
+  },
+  "app": {
+    "host": "127.0.0.1",
+    "port": 8100
+  }
+}

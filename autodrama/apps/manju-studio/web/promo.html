@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AI 宣传片 · 江南映像</title>
+<style>
+:root{color-scheme:dark;--bg:#080706;--line:#2a241c;--ink:#f2e9dc;--muted:#9d8f7c;
+  --gold:#d89b4a;--gold-2:#f0c07a;--ok:#3ecf8e;--warn:#e6b34d;--err:#e2685c;
+  --panel:#12100c;--panel-2:#17130e}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);
+  font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(900px 520px at 10% -10%,rgba(216,155,74,.15),transparent 60%),
+             radial-gradient(760px 440px at 90% 2%,rgba(90,140,190,.10),transparent 60%)}
+/* 斜 45° 胶片墙：只在宣传片页，条数按屏幕尺寸自适应，相邻不重复 */
+.bgmat{position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:
+    radial-gradient(900px 520px at 8% -12%,rgba(216,155,74,.10),transparent 62%),
+    radial-gradient(760px 460px at 92% 0%,rgba(90,140,190,.08),transparent 60%),
+    linear-gradient(180deg,#0b0907,#080706 55%,#0a0806)}
+.reelwall{position:absolute;left:-25%;top:50%;width:150%;
+  display:flex;flex-direction:column;gap:96px;
+  transform:translateY(-50%) rotate(45deg);transform-origin:center center}
+.reelwall .strip{position:relative;height:150px;flex:0 0 auto;
+  background:rgba(38,30,22,.62);border-top:1px solid rgba(255,255,255,.08);
+  border-bottom:1px solid rgba(255,255,255,.08);box-shadow:0 18px 60px rgba(0,0,0,.45)}
+.reelwall .strip:first-child,.reelwall .strip:last-child{opacity:.5}
+.reelwall .strip::before,.reelwall .strip::after{content:"";position:absolute;left:0;right:0;height:11px;
+  background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.22) 0 7px,transparent 7px 21px);
+  opacity:.55}
+.reelwall .strip::before{top:3px}
+.reelwall .strip::after{bottom:3px}
+.reelwall .strip .track{display:flex;gap:8px;height:100%;width:max-content;align-items:center;
+  padding:18px 0;animation:reel 76s linear infinite;will-change:transform}
+.reelwall .strip .track img{width:164px;height:94px;object-fit:cover;border-radius:3px;flex:0 0 auto;
+  opacity:.95;filter:saturate(1.05) contrast(1.03);
+  box-shadow:0 8px 24px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.1)}
+.bgmat .veil{position:absolute;inset:0;
+  background:linear-gradient(180deg,rgba(8,7,6,.3) 0%,rgba(8,7,6,.14) 42%,rgba(8,7,6,.4) 76%,rgba(8,7,6,.7) 100%),
+             radial-gradient(1200px 700px at 50% 22%,transparent 48%,rgba(6,5,4,.4) 100%)}
+@keyframes reel{from{transform:translate3d(0,0,0)}to{transform:translate3d(-50%,0,0)}}
+@media (prefers-reduced-motion:reduce){.bgmat .track{animation:none}}
+.wrap{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:0 26px 60px}
+header{display:flex;align-items:center;gap:10px;padding:22px 0}
+.logo{width:38px;height:38px;flex:0 0 auto}
+.logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(200,134,60,.25))}
+.brand{font-weight:700;letter-spacing:.06em}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.14em;margin-top:-3px}
+nav{margin-left:auto;display:flex;gap:4px;font-size:13px}
+nav a{color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:8px}
+nav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+nav a.on{color:#f6e6cf;background:rgba(216,155,74,.16)}
+.hero{padding:26px 0 18px;max-width:780px}
+.kicker{display:inline-block;font-size:12px;letter-spacing:.16em;color:var(--gold-2);
+  border:1px solid rgba(216,155,74,.3);border-radius:999px;padding:5px 12px;background:rgba(216,155,74,.08)}
+h1{margin:16px 0 10px;font-size:clamp(28px,3.6vw,40px);line-height:1.2;letter-spacing:-.02em;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,#f4cf94,#d89b4a 60%,#a86a2b);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:#c6b6a0;font-size:14.5px;line-height:1.85;max-width:660px;margin:0}
+.panel{background:linear-gradient(180deg,var(--panel-2),var(--panel));border:1px solid var(--line);
+  border-radius:16px;padding:20px;margin-top:18px}
+.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+.field label,.meta-label{font-size:12px;color:var(--muted);letter-spacing:.04em}
+textarea,input,select{background:#0d0b08;border:1px solid #332a20;border-radius:10px;
+  color:var(--ink);padding:10px 12px;font:inherit;outline:none;width:100%}
+textarea:focus,input:focus,select:focus{border-color:rgba(216,155,74,.55)}
+textarea{resize:vertical;line-height:1.7}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.row>*{flex:0 0 auto}
+.row .grow{flex:1 1 220px}
+.chk{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--muted);cursor:pointer}
+.chk input{width:16px;height:16px;accent-color:var(--gold)}
+.btn{border:1px solid var(--line);background:#1a1510;color:#e6d6bf;border-radius:10px;
+  padding:9px 16px;font:inherit;font-size:13.5px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover{border-color:rgba(216,155,74,.5)}
+.btn.primary{background:linear-gradient(180deg,#e2a552,#c8863c);color:#251a0d;border-color:transparent;
+  font-weight:700;box-shadow:0 10px 26px rgba(200,134,60,.24)}
+.btn.small{padding:6px 11px;font-size:12.5px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.hint{font-size:12px;color:var(--muted)}
+.hint b{color:var(--gold-2);font-weight:600}
+.bar{height:6px;border-radius:999px;background:#221b14;overflow:hidden;margin:12px 0 8px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#c8863c,#f0c07a);
+  transition:width .5s ease}
+.status{display:flex;gap:10px;align-items:center;font-size:12.5px;color:var(--muted)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--muted);flex:0 0 auto}
+.dot.running{background:var(--gold-2);box-shadow:0 0 0 4px rgba(240,192,122,.12);animation:pulse 1.6s infinite}
+.dot.done{background:var(--ok)}
+.dot.failed{background:var(--err)}
+@keyframes pulse{50%{opacity:.45}}
+.chapters{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));margin-top:16px}
+.ch{background:#0f0d0a;border:1px solid #2c241b;border-radius:14px;overflow:hidden}
+.ch .v{aspect-ratio:16/9;background:#000;display:block;width:100%}
+.ch .vph{aspect-ratio:16/9;display:grid;place-items:center;color:#5c5145;font-size:12px;background:#0a0907}
+.ch .body{padding:12px 13px 14px}
+.ch h4{margin:0;font-size:14px;display:flex;gap:8px;align-items:center}
+.ch h4 .no{font-size:11px;color:var(--gold-2);border:1px solid rgba(216,155,74,.35);
+  border-radius:6px;padding:1px 6px;letter-spacing:.06em}
+.ch .sub{margin:6px 0 2px;font-size:13px;color:#e8dac5}
+.ch .vo{margin:4px 0 0;font-size:12px;color:var(--muted);line-height:1.65}
+.ch .tag{display:inline-block;font-size:11px;color:var(--muted);border:1px solid #332a20;
+  border-radius:6px;padding:1px 6px;margin-left:auto}
+.ch .tag.done{color:var(--ok);border-color:rgba(62,207,142,.4)}
+.ch .tag.rendering{color:var(--gold-2);border-color:rgba(240,192,122,.4)}
+.ch .tag.failed{color:var(--err);border-color:rgba(226,104,92,.4)}
+.ch details{margin-top:10px}
+.ch summary{cursor:pointer;font-size:12.5px;color:#b7a58c;outline:none}
+.ch .edit{margin-top:10px;display:flex;flex-direction:column;gap:8px}
+.ch .edit label{font-size:11.5px;color:var(--muted)}
+.ch .edit textarea{font-size:12.5px}
+.final{margin-top:18px;display:grid;gap:16px;grid-template-columns:minmax(320px,1.4fr) minmax(240px,1fr)}
+.final video{width:100%;border-radius:12px;background:#000;border:1px solid #2c241b}
+.final .acts{display:flex;flex-direction:column;gap:8px}
+.recent{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.chip{font-size:12px;color:#c9b99f;border:1px solid #332a20;background:#141110;border-radius:999px;
+  padding:5px 11px;cursor:pointer;max-width:240px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip.on{border-color:rgba(216,155,74,.6);color:#f6e6cf;background:rgba(216,155,74,.12)}
+.logs{margin-top:14px;font-size:11.5px;color:#8b7d6a;font-family:ui-monospace,Menlo,monospace;
+  max-height:150px;overflow:auto;white-space:pre-wrap;line-height:1.6}
+.note{margin-top:14px;font-size:12px;color:#a1907a;border-left:2px solid rgba(216,155,74,.4);
+  padding:2px 0 2px 12px;line-height:1.75}
+.err{color:var(--err);font-size:12.5px;margin-top:8px;white-space:pre-wrap}
+.thumbs{display:flex;gap:5px;overflow-x:auto;margin-top:8px;padding-bottom:2px}
+.thumbs img{height:46px;border-radius:6px;border:1px solid #2c241b;flex:0 0 auto}
+footer{margin:34px 0 10px;color:#6f6354;font-size:12px}
+@media(max-width:720px){.final{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="bgmat" aria-hidden="true">
+  <div class="reelwall" id="reelwall"></div>
+  <div class="veil"></div>
+</div>
+<div class="wrap">
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64">
+        <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#f3d8a4"/><stop offset=".5" stop-color="#dc9f4e"/>
+          <stop offset="1" stop-color="#a86a2b"/></linearGradient></defs>
+        <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#g)"/>
+        <text x="32" y="47" text-anchor="middle" font-family="'AR PL UKai CN','KaiTi',serif"
+              font-size="40" font-weight="700" fill="#2a1c0d">婺</text>
+      </svg>
+    </div>
+    <div class="brand">江南映像<small>JIANGNAN · PROMO STUDIO</small></div>
+    <nav>
+      <a href="/">首页</a>
+      <a href="/promo" class="on">宣传片</a>
+      <a href="/library">素材库</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>一分钟的宣传，<em>六十秒的江南</em></h1>
+  </section>
+
+  <section class="panel">
+    <div class="field">
+      <textarea id="idea" rows="4" placeholder="例：AI 赋能金华。金华古称婺州，三江交汇，有万佛塔与古子城；百工之乡，五金/小商品/纺织在做智能工厂；义乌国际商贸城；横店影视基地；AI 用于医疗影像筛查、课堂与城市治理。"></textarea>
+    </div>
+    <div class="row">
+      <select id="modeSel" style="width:200px">
+        <option value="gen" selected>视频模型联合出片</option>
+        <option value="montage">大模型搜集素材剪辑</option>
+      </select>
+      <input id="title" class="grow" placeholder="片名（留空由模型取）" maxlength="40">
+      <select id="ratio" style="width:130px">
+        <option value="16:9">16:9 横屏</option>
+        <option value="9:16">9:16 竖屏</option>
+        <option value="1:1">1:1 方形</option>
+      </select>
+      <select id="tier" style="width:150px">
+        <option value="premium" selected>精品 · 20 步</option>
+      </select>
+    </div>
+    <div class="row" id="montageOpts" style="display:none;margin-top:12px">
+      <input id="imgCount" type="number" min="6" max="30" step="1" value="18"
+             style="width:96px" aria-label="用图数量">
+      <span class="hint">张图（6-30）</span>
+      <label class="btn small">上传整理好的图片<input type="file" id="uploads" accept="image/*" multiple hidden></label>
+      <button type="button" class="btn small" id="clearUp">清空上传</button>
+      <span class="hint" id="upHint">不上传也行：自动联网找图，找不到的用本地生图补齐。</span>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <label class="btn small" id="coverWrap">封面<input type="file" id="cover" accept="image/*" hidden></label>
+      <button class="btn primary" id="createBtn">生成 60 秒宣传片</button>
+    </div>
+    <div class="recent" id="recent"></div>
+  </section>
+
+  <section class="panel" id="workPanel" style="display:none">
+    <div class="row">
+      <div class="grow">
+        <h3 id="wTitle" style="margin:0;font-size:18px">—</h3>
+        <div class="hint" id="wTagline"></div>
+      </div>
+      <div class="status"><span class="dot" id="wDot"></span><span id="wStage">—</span></div>
+    </div>
+    <div class="bar"><i id="wBar"></i></div>
+    <div class="hint" id="wMeta"></div>
+    <div class="hint" id="wQueue"></div>
+    <div class="err" id="wErr" style="display:none"></div>
+
+    <div class="chapters" id="wChapters"></div>
+
+    <div class="final" id="wFinal" style="display:none">
+      <div>
+        <video id="wVideo" controls playsinline preload="metadata"></video>
+        <div class="hint" id="wFinalMeta" style="margin-top:8px"></div>
+      </div>
+      <div class="acts">
+        <button class="btn" data-stage="merge">重拼片 + 字幕 + 旁白</button>
+        <button class="btn" data-stage="audio">只重做字幕与旁白</button>
+        <button class="btn" data-stage="render">六章全部重出</button>
+        <button class="btn" data-stage="plan">只重写提示词</button>
+        <a class="btn" href="/library" target="_blank">到素材库看成片</a>
+        <span class="hint">单章崩了只重出那一章，不用重跑整片。</span>
+      </div>
+    </div>
+
+    <div class="note" id="wLimit"></div>
+    <div class="logs" id="wLogs"></div>
+  </section>
+
+  <footer><span>江南映像 · 一分钟宣传片</span></footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g,
+  c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const STAGES = {queued:'排队中', promo_plan:'写六章提示词', promo_render:'逐章出片',
+  promo_splice:'硬切拼片', promo_overlay:'烧入字幕版面', promo_voice:'合成旁白',
+  done:'完成', failed:'失败', cancelled:'已取消'};
+let pid = null, timer = null, coverData = '', busy = false, mode = 'gen', uploadData = [];
+
+async function api(url, opt) {
+  const r = await fetch(url, Object.assign({cache:'no-store'}, opt));
+  if (!r.ok) {
+    let d = 'HTTP ' + r.status;
+    try { const j = await r.json(); d = j.detail || JSON.stringify(j); } catch (e) {}
+    throw new Error(d);
+  }
+  return r.json();
+}
+
+function setMode(next) {
+  mode = next;
+  $('modeSel').value = mode;
+  $('montageOpts').style.display = mode === 'montage' ? 'flex' : 'none';
+  $('coverWrap').style.display = mode === 'montage' ? 'none' : 'inline-block';
+  $('tier').disabled = mode === 'montage';
+  $('createBtn').textContent = mode === 'montage' ? '剪出 60 秒宣传片' : '生成 60 秒宣传片';
+}
+
+$('modeSel').addEventListener('change', e => setMode(e.target.value));
+
+// 上传图先缩到长边 1600，再转 JPEG data URL，避免一次传几十 MB
+function shrink(file) {
+  return new Promise((resolve, reject) => {
+    const fr = new FileReader();
+    fr.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1600;
+        let w = img.width, h = img.height;
+        if (Math.max(w, h) > max) { const s = max / Math.max(w, h); w = Math.round(w * s); h = Math.round(h * s); }
+        const c = document.createElement('canvas');
+        c.width = w; c.height = h;
+        c.getContext('2d').drawImage(img, 0, 0, w, h);
+        resolve(c.toDataURL('image/jpeg', 0.85));
+      };
+      img.onerror = () => reject(new Error('图片读取失败'));
+      img.src = fr.result;
+    };
+    fr.onerror = () => reject(new Error('文件读取失败'));
+    fr.readAsDataURL(file);
+  });
+}
+
+function upHint() {
+  $('upHint').textContent = uploadData.length
+    ? `已上传 ${uploadData.length} 张，剪辑时优先用这些图。`
+    : '不上传也行：自动联网找图，找不到的用本地生图补齐。';
+}
+
+$('uploads').addEventListener('change', async e => {
+  const files = [...e.target.files].slice(0, 30 - uploadData.length);
+  for (const f of files) {
+    try { uploadData.push(await shrink(f)); } catch (err) {}
+  }
+  e.target.value = '';
+  upHint();
+});
+
+$('clearUp').addEventListener('click', () => { uploadData = []; upHint(); });
+
+$('cover').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  if (!f) return;
+  const fr = new FileReader();
+  fr.onload = () => {
+    coverData = fr.result;
+    e.target.parentElement.firstChild.textContent = '首帧：' + f.name + ' ';
+  };
+  fr.readAsDataURL(f);
+});
+
+$('createBtn').addEventListener('click', async () => {
+  const idea = $('idea').value.trim();
+  if (idea.length < 8) { alert('Brief 至少 8 个字'); return; }
+  $('createBtn').disabled = true;
+  const imgCount = Math.min(30, Math.max(6, Math.round(Number($('imgCount').value) || 18)));
+  $('imgCount').value = imgCount;
+  try {
+    const body = {idea, title: $('title').value.trim(), ratio: $('ratio').value,
+      video_tier: $('tier').value, dry_run: false, cover: coverData, mode,
+      image_count: imgCount,
+      images: mode === 'montage' ? uploadData : []};
+    const r = await api('/api/promo/projects', {method:'POST',
+      headers:{'Content-Type':'application/json'}, body: JSON.stringify(body)});
+    openProject(r.id);
+    loadRecent();
+  } catch (e) {
+    alert('创建失败：' + e.message);
+  } finally {
+    $('createBtn').disabled = false;
+  }
+});
+
+async function loadRecent() {
+  try {
+    const d = await api('/api/projects');
+    const list = (d.projects || []).filter(p => p.promo).slice(0, 12);
+    $('recent').innerHTML = list.map(p =>
+      `<span class="chip${p.id === pid ? ' on' : ''}" data-id="${esc(p.id)}">${esc(p.title)}</span>`
+    ).join('');
+    $('recent').querySelectorAll('.chip').forEach(el =>
+      el.addEventListener('click', () => openProject(el.dataset.id)));
+  } catch (e) {}
+}
+
+function openProject(id) {
+  pid = id;
+  if (timer) { clearInterval(timer); timer = null; }
+  $('workPanel').style.display = 'block';
+  load();
+  loadRecent();
+}
+
+async function load() {
+  if (!pid) return;
+  let d;
+  try { d = await api('/api/projects/' + pid); }
+  catch (e) { $('wStage').textContent = '读取失败：' + e.message; return; }
+  render(d);
+  const running = d.project.status === 'running';
+  if (running && !timer) timer = setInterval(load, 2500);
+  if (!running && timer) { clearInterval(timer); timer = null; loadRecent(); }
+}
+
+// 排队提示：前面还有几个任务、预计等多久（图片与视频共用一张卡）
+async function renderQueue(p){
+  const box = $('wQueue'); if (!box) return;
+  if (!['queued','running','paused'].includes(p.status||'')) { box.textContent = ''; return; }
+  let q;
+  try { q = await (await fetch('/api/queue?pid=' + encodeURIComponent(pid||''))).json(); } catch(e){ return; }
+  const pr = q.project || {};
+  const dur = s => s == null ? '—' : (s >= 90
+    ? ((s/60 >= 10 ? Math.round(s/60) : (s/60).toFixed(1)) + ' 分钟')
+    : Math.round(s) + ' 秒');
+  const kind = k => k === 'video' ? '视频' : '图片';
+  const global = q.running ? ('全局正在生成' + kind(q.running.kind)) : '全局空闲';
+  let msg;
+  if (pr.running) {
+    msg = '正在生成' + kind(pr.kind) + '，本单预计还需 ' + dur(pr.eta)
+      + ' · ' + global + ' · 队列另有 ' + q.waiting + ' 个任务';
+  } else if (pr.ahead != null) {
+    const detail = [pr.ahead_video ? '视频 ' + pr.ahead_video : '',
+      pr.ahead_image ? '图片 ' + pr.ahead_image : ''].filter(Boolean).join(' · ');
+    msg = '前面还有 ' + pr.ahead + ' 个任务' + (detail ? '（' + detail + '）' : '')
+      + '在等这张卡，预计等待 ' + dur(pr.eta) + ' · ' + global + ' · 队列共 ' + q.waiting + ' 个';
+  } else {
+    msg = global + ' · 队列 ' + q.waiting + ' 个任务';
+  }
+  box.textContent = msg;
+}
+
+function render(d) {
+  const p = d.project, pr = d.promo || {chapters: []};
+  const isMontage = pr.mode === 'montage';
+  $('wTitle').textContent = p.title || '—';
+  $('wTagline').textContent = pr.tagline || '';
+  const st = p.stage || 'queued';
+  $('wDot').className = 'dot ' + (p.status === 'running' ? 'running'
+    : p.status === 'done' ? 'done' : p.status === 'failed' ? 'failed' : '');
+  $('wStage').textContent = (isMontage && st === 'promo_render') ? '逐章剪辑'
+    : (STAGES[st] || st);
+  $('wBar').style.width = (p.status === 'done' ? 100 : (p.progress || 0)) + '%';
+  const n = (pr.chapters || []).filter(c => c.status === 'done').length;
+  $('wMeta').textContent = `${p.ratio || ''} · ${isMontage ? '素材剪辑' : '视频模型'} · 六章 · `
+    + `已完成 ${n}/6 · `
+    + (pr.total_seconds ? pr.total_seconds.toFixed(1) + ' 秒' : '约 60 秒');
+  $('wErr').style.display = p.error ? 'block' : 'none';
+  $('wErr').textContent = p.error || '';
+  $('wLimit').textContent = pr.limit || '';
+  renderQueue(p);
+
+  const box = $('wChapters');
+  box.innerHTML = (pr.chapters || []).map((c, i) => {
+    const pending = isMontage ? '待剪辑' : '待出片';
+    const tag = '<span class="tag ' + esc(c.status || '') + '">'
+      + esc(c.status === 'done' ? (Number(c.seconds || 0).toFixed(1) + 's')
+        : c.status === 'rendering' ? '出片中' : c.status === 'clipping' ? '剪辑中'
+        : c.status === 'failed' ? '失败' : pending) + '</span>';
+    const media = c.video_url
+      ? `<video class="v" controls playsinline preload="metadata" src="${esc(c.video_url)}"></video>`
+      : `<div class="vph">这一章还没${isMontage ? '剪' : '出片'}</div>`;
+    const thumbs = (c.image_urls || []).length
+      ? `<div class="thumbs">${c.image_urls.map(u => `<img src="${esc(u)}" loading="lazy">`).join('')}</div>`
+      : '';
+    const fields = isMontage ? `
+            <label>找图关键词（英文，改完重新找图）</label>
+            <textarea rows="2" data-k="query">${esc(c.query || '')}</textarea>
+            <label>生图提示词（英文，检索不到时本地补拍）</label>
+            <textarea rows="3" data-k="shot">${esc(c.shot || '')}</textarea>
+            <label>运镜</label>
+            <select data-k="move">
+              ${['push','pull','left','right'].map(m => `<option value="${m}"${(c.move||'push')===m?' selected':''}>${{push:'推近',pull:'拉远',left:'向左平移',right:'向右平移'}[m]}</option>`).join('')}
+            </select>
+            <label>字幕（8-14 字）</label>
+            <input data-k="subtitle" value="${esc(c.subtitle || '')}" maxlength="24">
+            <label>旁白（18-32 字，可朗读）</label>
+            <input data-k="vo" value="${esc(c.vo || '')}" maxlength="80">
+            <button class="btn small" data-idx="${i}">保存并重剪第 ${c.id || i + 1} 章</button>` : `
+            <label>英文提示词</label>
+            <textarea rows="6" data-k="prompt">${esc(c.prompt || '')}</textarea>
+            <label>负向词</label>
+            <textarea rows="2" data-k="negative">${esc(c.negative || '')}</textarea>
+            <label>字幕（8-14 字）</label>
+            <input data-k="subtitle" value="${esc(c.subtitle || '')}" maxlength="24">
+            <label>旁白（18-32 字，可朗读）</label>
+            <input data-k="vo" value="${esc(c.vo || '')}" maxlength="80">
+            <button class="btn small" data-idx="${i}">保存并重出第 ${c.id || i + 1} 章</button>`;
+    const count = isMontage && c.images ? ` · ${c.images} 张图` : '';
+    return `<div class="ch">
+      ${media}
+      <div class="body">
+        <h4><span class="no">0${c.id || i + 1}</span>${esc(c.chapter || '')}${tag}</h4>
+        <div class="sub">${esc(c.subtitle || '')}${count}</div>
+        <div class="vo">${esc(c.vo || '（无旁白）')}</div>
+        ${thumbs}
+        <details>
+          <summary>${isMontage ? '找图关键词、运镜与旁白（改完只重剪这一章）' : '提示词与旁白（改完只重出这一章）'}</summary>
+          <div class="edit">${fields}</div>
+        </details>
+        ${c.error ? '<div class="err">' + esc(c.error) + '</div>' : ''}
+      </div></div>`;
+  }).join('');
+
+  box.querySelectorAll('button[data-idx]').forEach(btn => {
+    btn.addEventListener('click', async () => {
+      const card = btn.closest('.ch');
+      const edits = {};
+      card.querySelectorAll('[data-k]').forEach(el => { edits[el.dataset.k] = el.value; });
+      btn.disabled = true;
+      try {
+        await api(`/api/projects/${pid}/promo/chapters/${btn.dataset.idx}`, {
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify(edits)});
+        load();
+      } catch (e) { btn.disabled = false; btn.textContent = '失败：' + e.message; }
+    });
+  });
+
+  const hasFinal = !!pr.final_url;
+  $('wFinal').style.display = hasFinal ? 'grid' : 'none';
+  const rerun = document.querySelector('[data-stage="render"]');
+  if (rerun) rerun.textContent = isMontage ? '六章全部重剪' : '六章全部重出';
+  if (hasFinal) {
+    const v = $('wVideo');
+    if (v.getAttribute('src') !== pr.final_url) v.src = pr.final_url;
+    $('wFinalMeta').textContent = '成片 ' + (pr.total_seconds ? pr.total_seconds.toFixed(2) : '60')
+      + ' 秒 · 已叠字幕与旁白（若有）';
+  }
+  $('wLogs').textContent = (d.logs || []).slice(-60)
+    .map(l => `${l.level === 'error' ? '✕' : l.level === 'warn' ? '!' : '·'} ${l.message}`).join('\n');
+}
+
+document.querySelectorAll('[data-stage]').forEach(btn => {
+  btn.addEventListener('click', async () => {
+    if (!pid || busy) return;
+    if (!confirm('确定重跑这一步？已有成片会按新参数覆盖。')) return;
+    busy = true;
+    try {
+      await api(`/api/projects/${pid}/promo/rebuild`, {method:'POST',
+        headers:{'Content-Type':'application/json'}, body: JSON.stringify({stage: btn.dataset.stage})});
+      load();
+    } catch (e) { alert('重跑失败：' + e.message); }
+    busy = false;
+  });
+});
+
+// 背景胶片墙：从素材库取最新图片，三层交替滚动；取不到就保持纯渐变色
+(async function fillReels() {
+  const wall = document.getElementById('reelwall');
+  if (!wall) return;
+  const shuffle = arr => {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  };
+  const stemOf = u => {
+    const m = /thumb_(.+)_\d+\.jpg$/.exec(u);
+    return m ? m[1] : u;
+  };
+  // 相邻两格不来自同一条宣传片，避免同一场景换个角度看着像重复
+  const arrange = items => {
+    const groups = new Map();
+    items.forEach(it => {
+      const key = stemOf(it.url);
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(it);
+    });
+    const buckets = [...groups.values()].map(b => shuffle(b));
+    const out = [];
+    let last = null;
+    while (buckets.some(b => b.length)) {
+      buckets.sort((a, b) => b.length - a.length);
+      let pick = buckets.find(b => b.length && stemOf(b[0].url) !== last);
+      if (!pick) pick = buckets.find(b => b.length);
+      const item = pick.shift();
+      out.push(item);
+      last = stemOf(item.url);
+    }
+    return out;
+  };
+  const lumaOf = url => new Promise(resolve => {
+    const im = new Image();
+    im.onload = () => {
+      try {
+        const c = document.createElement('canvas');
+        c.width = 32; c.height = 18;
+        const ctx = c.getContext('2d');
+        ctx.drawImage(im, 0, 0, 32, 18);
+        const d = ctx.getImageData(0, 0, 32, 18).data;
+        let sum = 0;
+        for (let i = 0; i < d.length; i += 4) sum += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2];
+        resolve(sum / (32 * 18));
+      } catch (e) { resolve(60); }
+    };
+    im.onerror = () => resolve(null);
+    im.src = url;
+  });
+
+  let scored = null;
+  let bestOrder = null;
+  // 条数随屏幕自适应：大屏自动加密，小屏保持三条不拥挤
+  const stripCount = () => {
+    const proj = (innerWidth + innerHeight) / Math.SQRT2;
+    return Math.max(3, Math.min(7, Math.round(proj / 300)));
+  };
+
+  const render = () => {
+    if (!scored || !scored.length) return;
+    const n = stripCount();
+    wall.textContent = '';
+    // 每条带子需要覆盖 150% 屏宽，按图片宽度换算张数
+    const need = Math.ceil(innerWidth * 1.5 / 172) + 2;
+    const total = scored.length;
+    const midIdx = Math.floor(n / 2);
+    for (let i = 0; i < n; i++) {
+      // 中间那条优先进最亮最大的图，其余条从明暗交错的序列取，避免整条发黑
+      const source = i === midIdx ? bestOrder : scored;
+      const offset = (i * 13) % total;
+      const rotated = source.slice(offset).concat(source.slice(0, offset));
+      const items = arrange(rotated.slice(0, Math.min(need, total)));
+      const strip = document.createElement('div');
+      strip.className = 'strip';
+      const track = document.createElement('div');
+      track.className = 'track';
+      track.style.animationDuration = (58 + (i % 5) * 13) + 's';
+      if (i % 2) track.style.animationDirection = 'reverse';
+      strip.appendChild(track);
+      for (let pass = 0; pass < 2; pass++) {
+        items.forEach(item => {
+          const img = new Image();
+          img.src = item.url;
+          img.alt = '';
+          img.decoding = 'async';
+          // 夜里拍的素材在深色背景上会糊成一片，按亮度逐张提亮
+          const boost = Math.min(3.2, Math.max(1, 110 / Math.max(15, item.luma)));
+          img.style.filter = `brightness(${boost.toFixed(2)}) saturate(1.08) contrast(1.04)`;
+          img.onerror = () => img.remove();
+          track.appendChild(img);
+        });
+      }
+      wall.appendChild(strip);
+    }
+  };
+
+  let resizeTimer = 0;
+  addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(render, 350);
+  });
+
+  try {
+    const r = await fetch('/gw/api/gallery', {cache: 'no-store'});
+    if (!r.ok) return;
+    const items = (await r.json()).items || [];
+    const imgs = items.filter(it => /\.(png|jpe?g|webp)$/i.test(it.filename) && (it.size || 0) > 40000);
+    // 优先用宣传片素材（promo_archive 与带 film.json 的项目），不够才退回全部
+    const promo = imgs.filter(it => it.category === 'promo');
+    const pool = (promo.length >= 9 ? promo : imgs)
+      .sort((a, b) => (b.size || 0) - (a.size || 0)).slice(0, 120);
+    if (!pool.length) return;
+    const seen = new Set();
+    const uniq = (await Promise.all(pool.map(async it => {
+      if (seen.has(it.url)) return null;
+      seen.add(it.url);
+      const luma = await lumaOf(it.url);
+      return luma === null ? null : {url: it.url, size: it.size || 0, luma};
+    }))).filter(Boolean);
+    if (!uniq.length) return;
+    const bright = uniq.filter(s => s.luma >= 38).sort((a, b) => b.size - a.size);
+    const dark = uniq.filter(s => s.luma < 38).sort((a, b) => b.size - a.size);
+    bestOrder = bright.concat(dark);
+    // 明暗交错排一遍，保证每条带子都亮暗搭配，不会整条发黑
+    const half = Math.ceil(bestOrder.length / 2);
+    const mixed = [];
+    for (let k = 0; k < half; k++) {
+      if (bestOrder[k]) mixed.push(bestOrder[k]);
+      if (bestOrder[k + half]) mixed.push(bestOrder[k + half]);
+    }
+    scored = mixed;
+    render();
+  } catch (e) { /* 背景只是装饰，失败不影响使用 */ }
+})();
+</script>
+</body>
+</html>

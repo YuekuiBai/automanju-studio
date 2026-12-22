@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>江南故事坊 · 全自动漫剧平台</title>
+<style>
+:root{color-scheme:dark;--bg:#080706;--line:#2a241c;--ink:#f2e9dc;--muted:#9d8f7c;--gold:#d89b4a;--gold-2:#f0c07a}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.7 -apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(900px 500px at 12% -8%,rgba(216,155,74,.16),transparent 60%),
+             radial-gradient(700px 420px at 88% 4%,rgba(90,140,190,.10),transparent 60%)}
+.wrap{position:relative;max-width:1180px;margin:0 auto;padding:0 26px}
+header{display:flex;align-items:center;gap:10px;padding:22px 0}
+.logo{width:38px;height:38px;flex:0 0 auto;display:grid;place-items:center}
+.logo svg{width:100%;height:100%;display:block;filter:drop-shadow(0 4px 10px rgba(200,134,60,.25))}
+.brand{font-weight:700;letter-spacing:.06em}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:.14em;margin-top:-3px}
+header nav{margin-left:auto;display:flex;gap:4px;font-size:13px}
+header nav a{color:var(--muted);text-decoration:none;padding:7px 12px;border-radius:8px}
+header nav a:hover{color:var(--ink);background:rgba(255,255,255,.05)}
+header nav a.on{color:#f6e6cf;background:rgba(216,155,74,.16)}
+.hero{padding:64px 0 26px;max-width:760px}
+.kicker{display:inline-block;font-size:12px;letter-spacing:.16em;color:var(--gold-2);
+  border:1px solid rgba(216,155,74,.3);border-radius:999px;padding:5px 12px;background:rgba(216,155,74,.08)}
+h1{margin:20px 0 12px;font-size:clamp(32px,4.6vw,50px);line-height:1.16;letter-spacing:-.02em;font-weight:800}
+h1 em{font-style:normal;background:linear-gradient(100deg,#f4cf94,#d89b4a 60%,#a86a2b);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.lede{color:#c6b6a0;font-size:15.5px;line-height:1.85;max-width:600px}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-flex;align-items:center;padding:11px 20px;border-radius:11px;text-decoration:none;font-size:14px;font-weight:600}
+.btn.primary{background:linear-gradient(180deg,#e2a552,#c8863c);color:#251a0d;box-shadow:0 10px 28px rgba(200,134,60,.28)}
+.btn.ghost{border:1px solid var(--line);color:#d8c9b4;background:rgba(255,255,255,.02)}
+.marquee{margin:38px 0 8px;overflow:hidden;position:relative;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);
+  mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.track{display:flex;gap:14px;width:max-content;animation:scroll 70s linear infinite}
+.marquee:hover .track{animation-play-state:paused}
+@keyframes scroll{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.reel{width:300px;flex:0 0 auto;position:relative;border:1px solid #3a3128;border-radius:14px;
+  overflow:hidden;background:linear-gradient(160deg,#231b13,#15110d);aspect-ratio:16/9}
+.reel video{width:100%;height:100%;object-fit:cover;display:block;background:#000}
+.reel .cap{position:absolute;left:0;right:0;bottom:0;padding:24px 12px 9px;font-size:12px;color:#eadfce;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.82))}
+.sectitle{margin:34px 0 14px;font-size:18px}
+.cards{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));margin-bottom:10px}
+.card{background:linear-gradient(180deg,#14110d,#100e0b);border:1px solid var(--line);border-radius:14px;
+  padding:18px;text-decoration:none;color:inherit;transition:.18s}
+.card:hover{border-color:rgba(216,155,74,.45);transform:translateY(-3px)}
+.card h3{margin:0 0 6px;font-size:15px}
+.card p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.7}
+.tag{display:inline-block;margin-bottom:9px;font-size:10px;letter-spacing:.1em;color:var(--gold-2);
+  border:1px solid rgba(216,155,74,.3);border-radius:6px;padding:2px 7px}
+footer{margin:40px 0 30px;color:#6f6354;font-size:12px;display:flex;gap:16px;flex-wrap:wrap}
+footer a{color:#8d7c66;text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="logo" title="婺 · 江南故事坊">
+      <svg viewBox="0 0 64 64" role="img" aria-label="婺">
+        <defs>
+          <linearGradient id="sealG" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#f3d8a4"/><stop offset=".5" stop-color="#dc9f4e"/><stop offset="1" stop-color="#a86a2b"/>
+          </linearGradient>
+        </defs>
+        <rect x="2" y="2" width="60" height="60" rx="13" fill="url(#sealG)"/>
+        <rect x="6.2" y="6.2" width="51.6" height="51.6" rx="9.5" fill="none" stroke="#2a1c0d" stroke-opacity=".35" stroke-width="1.2"/>
+        <text x="32" y="47.5" text-anchor="middle" font-family="'AR PL UKai CN','KaiTi','STKaiti',serif" font-size="40"
+              font-weight="700" fill="#2a1c0d" letter-spacing="0">婺</text>
+      </svg>
+    </div>
+    <div class="brand">江南故事坊<small>JIANGNAN · STORY WORKSHOP</small></div>
+    <nav>
+      <a href="/" class="on">首页</a><a href="/promo">宣传片</a>
+      <a href="/library">素材库</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    <span class="kicker">全自动漫剧 · AI 宣传片</span>
+    <h1>把故事讲完，<em>也把片子拍完</em></h1>
+    <p class="lede">从剧本、角色设定、分镜关键帧到逐镜视频与自动合成，一条流水线完成；
+      需要精修时可以切到画布逐镜调整。本地与云端两套出片后端，按需取用。</p>
+    <div class="cta">
+      <a class="btn primary" href="/studio">开始创作</a>
+      <a class="btn ghost" href="/toonflow">打开画布</a>
+    </div>
+  </div>
+
+  <div class="marquee" id="marquee"><div class="track" id="track"></div></div>
+
+  <div class="sectitle">三种创作方式</div>
+  <div class="cards">
+    <a class="card" href="/studio">
+      <h3>全自动漫剧</h3>
+      <p>一句需求自动完成剧本、设定、分镜、视频与合成，适合整集批量生产与宣传片。</p>
+    </a>
+    <a class="card" href="/promo">
+      <h3>AI 宣传片</h3>
+      <p>一句 Brief 生成 60 秒六章宣传片：固定帧骨架、逐章出片、字幕版面与旁白混音，单章可重跑。</p>
+    </a>
+    <a class="card" href="/toonflow">
+      <h3>手动画布</h3>
+      <p>无限画布、白模预演与逐镜精修，适合需要导演级控制的精品内容。</p>
+    </a>
+    <a class="card" href="/pool">
+      <h3>云端出片</h3>
+      <p>接入云端服务后调用 Seedance 模型，不占用本地显存，与本地 H3 形成双后端。</p>
+    </a>
+  </div>
+
+  <footer><span>江南故事坊 · 本地部署</span></footer>
+</div>
+
+<script>
+const PICKS = ["S001","S009","S017","S026","S041","S060","S071","S073","S140","S156"];
+const label = s => {
+  const n = parseInt(s.slice(1), 10);
+  const ep = Math.floor((n - 1) / 20) + 1, shot = ((n - 1) % 20) + 1;
+  return `婺州有窑 · 第${ep}集 · 镜头${shot}`;
+};
+(async () => {
+  const track = document.getElementById('track');
+  let items = [];
+  try {
+    const r = await fetch('/gw/api/gallery', {cache:'no-store'});
+    items = (await r.json()).items || [];
+  } catch (e) {}
+  const byShot = new Map();
+  for (const it of items) if (it.shot && !byShot.has(it.shot)) byShot.set(it.shot, it);
+  const chosen = PICKS.map(s => byShot.get(s)).filter(Boolean);
+  if (!chosen.length) { track.innerHTML = '<div class="reel"><div class="cap">暂无成片</div></div>'; return; }
+  const card = it => `<div class="reel"><video muted loop playsinline preload="auto" src="${it.url}"></video>
+      <div class="cap">${label(it.shot)}</div></div>`;
+  track.innerHTML = chosen.map(card).join('') + chosen.map(card).join('');
+  for (const v of track.querySelectorAll('video')) {
+    v.addEventListener('mouseenter', () => v.play().catch(()=>{}));
+    v.addEventListener('mouseleave', () => v.pause());
+  }
+})();
+</script>
+</body>
+</html>
