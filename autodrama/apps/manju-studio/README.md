@@ -11,9 +11,27 @@
   → 按集/镜顺序合并成 final.mp4 与 final_epN.mp4       (ffmpeg)
 ```
 
-## 模型接入（推荐中转站）
+## 模型接入（文本模型）
 
-文本模型走任意 OpenAI 兼容网关。平时最省事的是用 **zyc.token6688.com** 这个中转站，一个 Key 就能调用 Claude、GPT、Gemini、DeepSeek 等主流模型，免去单独注册各家、配外币卡和绑网络的麻烦。
+项目拆成两块：
+
+- **文本模型**（写剧本/分镜）走 OpenAI 兼容 HTTP 接口，不在本机跑。本机是 x64 + 20G 显存，只够跑图片/视频模型；128 GB 共享内存、能同时跑 Qwen4 和视频模型的是 **xpark（ARM64）**，两边通过 HTTP API 调用，架构不同不影响使用。
+- **图片/视频模型**由本机 Tela 服务提供。直连方式：`media.tela_http = true`，`tela_base_url = http://127.0.0.1:8767`，`tela_api_key` 填 Tela 的密钥；默认 20 步、不挂 LoRA。
+
+### 方式一：xpark 上的 Qwen4（默认）
+
+- Base URL：`http://192.168.20.101:8000/v1`
+- 模型名：`Qwen4-35B-A3B`
+- 内网直连，无需 API Key
+- 默认带 `reasoning_effort: "none"` 关闭思考，直接输出剧本 JSON
+
+```json
+{ "provider": "xpark", "base_url": "http://192.168.20.101:8000/v1", "api_key": "", "model": "Qwen4-35B-A3B", "reasoning_effort": "none" }
+```
+
+### 方式二：中转站 zyc.token6688.com 或任意 OpenAI 兼容网关
+
+用 **zyc.token6688.com** 中转站，一个 Key 就能调用 Claude、GPT、Gemini、DeepSeek 等主流模型，免去单独注册各家、配外币卡和绑网络的麻烦：
 
 - 注册与拿 Key：<https://zyc.token6688.com>
 - 接口地址：`https://zyc.token6688.com/v1`
@@ -23,7 +41,7 @@
 下面这段是示例配置。`api_key` 是占位符，**不是能用的 Key**，去 zyc.token6688.com 申请后替换；`model` 按想用的模型填，具体名称以站点列表为准：
 
 ```json
-{ "provider": "openai", "base_url": "https://zyc.token6688.com/v1", "api_key": "sk-REPLACE-WITH-YOUR-KEY-zyc-token6688", "model": "<模型名，如 claude / gpt / gemini / deepseek 系列>" }
+{ "provider": "relay", "base_url": "https://zyc.token6688.com/v1", "api_key": "sk-REPLACE-WITH-YOUR-KEY-zyc-token6688", "model": "<模型名，如 claude / gpt / gemini / deepseek 系列>" }
 ```
 
 | 想用的模型 | 中转站 Key（示例占位） |
@@ -50,8 +68,8 @@ start.bat     :: 启动，浏览器打开 http://127.0.0.1:8100
 
 | 分组 | 字段 | 说明 |
 |---|---|---|
-| llm | provider | `mock` 离线；`openai` 走任意 OpenAI 兼容网关 |
-| llm | base_url / api_key / model | 推荐填 **zyc.token6688.com** 中转站：`base_url` = `https://zyc.token6688.com/v1`，`api_key` 到 <https://zyc.token6688.com> 申请，`model` 填站点里对应的模型名；也支持任意 OpenAI 兼容网关 |
+| llm | provider | `xpark` 调 xpark 上的 Qwen4（默认）；`relay` 中转站；`deepseek`；`openai` 任意兼容网关；`mock` 离线 |
+| llm | base_url / api_key / model | 默认 `xpark`：`base_url` = `http://192.168.20.101:8000/v1`，`model` = `Qwen4-35B-A3B`，`api_key` 留空；用中转站则 `base_url` = `https://zyc.token6688.com/v1`，`api_key` 到 <https://zyc.token6688.com> 申请 |
 | media | base_url | 云端媒体服务地址，默认 `http://127.0.0.1:8012` |
 | media | api_key | 云端媒体服务的 API Key |
 | media | image_model | 默认 `doubao-seedream-5.0-flash`（出图首选）；需要透明背景时改 `doubao-seedream-5.5` |
@@ -66,7 +84,7 @@ start.bat     :: 启动，浏览器打开 http://127.0.0.1:8100
 
 写操作默认只允许本机/内网直连：其他 Host 需要门户 Cookie，签名密钥文件通过 `MANJU_PORTAL_SECRET_FILE` 指定（文件为空或未设置则不支持门户登录）。
 
-> 文本模型使用任意 OpenAI 兼容网关，推荐直接用中转站 **zyc.token6688.com**：把 `base_url` 设为 `https://zyc.token6688.com/v1`，`api_key` 填在 <https://zyc.token6688.com> 申请的 Key 即可，Claude / GPT / Gemini / DeepSeek 都能调；模型名按站点列表填。
+> 文本模型默认调用 xpark（ARM64、128 GB 共享内存）上的 Qwen4：`base_url` 设为 `http://192.168.20.101:8000/v1`，`model` 填 `Qwen4-35B-A3B`。本机 x64 服务器只跑图片/视频模型，不要在本地启动 Qwen4；想改用云端模型就填中转站 `https://zyc.token6688.com/v1` 和 <https://zyc.token6688.com> 申请的 Key。
 
 ## 一致性策略
 

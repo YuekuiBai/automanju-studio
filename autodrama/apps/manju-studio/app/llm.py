@@ -1,13 +1,12 @@
-"""文本模型适配器：OpenAI 兼容网关 + 离线 mock。
+"""文本模型适配器：OpenAI 兼容 HTTP 网关 + 离线 mock。
 
-默认模型名 deepseek-v4.1-flash；任何 OpenAI 兼容网关（含 WorkBuddy 提供的入口）都能接。
+默认调用 xpark 上的 Qwen4（http://192.168.20.101:8000/v1，模型 Qwen4-35B-A3B）；
+也可以换成中转站或任意 OpenAI 兼容网关。本机不加载文本模型。
 """
 from __future__ import annotations
 
 import json
 import re
-import shutil
-import subprocess
 import time
 from typing import Any
 
@@ -86,74 +85,48 @@ def _extract_json(text: str) -> dict:
     return json.loads(text)
 
 
-def _llm_alive(base_url: str, timeout: float = 3.0) -> bool:
-    try:
-        with httpx.Client(timeout=timeout) as client:
-            return client.get(base_url.rstrip("/") + "/models").status_code == 200
-    except Exception:  # noqa: BLE001
-        return False
-
-
-def ensure_local_llm(llm: dict) -> None:
-    """本地文本模型是常驻服务：掉线时自动拉起容器，避免整条流水线卡住等人。"""
-    base = str(llm.get("base_url") or "").rstrip("/")
-    if not base or _llm_alive(base):
-        return
-    container = str(llm.get("autostart_container") or "").strip()
-    if not container:
-        raise RuntimeError(f"本地文本模型未就绪：{base}")
-    docker = shutil.which("docker")
-    if not docker:
-        raise RuntimeError(f"本地文本模型未就绪，且找不到 docker，无法自动拉起 {container}")
-    print(f"[llm] 本地文本模型未响应，尝试启动容器 {container}", flush=True)
-    try:
-        subprocess.run([docker, "start", container], capture_output=True, text=True, timeout=180)
-    except Exception as exc:  # noqa: BLE001
-        raise RuntimeError(f"启动本地文本模型容器失败：{exc}")
-    deadline = time.time() + float(llm.get("start_timeout") or 600)
-    while time.time() < deadline:
-        if _llm_alive(base):
-            print("[llm] 本地文本模型已就绪", flush=True)
-            return
-        time.sleep(5)
-    raise RuntimeError(f"本地文本模型启动超时（{container}）")
-
-
 def generate_story(cfg: dict, idea: str, style: str, lang: str,
                    episodes: int, shots: int, duration: int = 15) -> dict:
     llm = cfg["llm"]
     if llm.get("provider") == "mock" or not llm.get("base_url"):
         return _mock_story(idea, style, lang, episodes, shots)
-    if llm.get("provider") == "local":
-        ensure_local_llm(llm)
 
     url = llm["base_url"].rstrip("/") + "/chat/completions"
     headers = {"Content-Type": "application/json"}
     if llm.get("api_key"):
         headers["Authorization"] = "Bearer " + llm["api_key"]
     payload: dict[str, Any] = {
-        "model": llm.get("model") or "deepseek-v4.1-flash",
+        "model": llm.get("model") or "Qwen4-35B-A3B",
         "messages": build_messages(idea, style, lang, episodes, shots, duration),
         "temperature": float(llm.get("temperature") or 0.85),
         "response_format": {"type": "json_object"},
     }
+    # xpark 上的 Qwen4（vLLM）默认会开思考，剧本 JSON 会变慢且可能被思考占满；
+    # 传 reasoning_effort=none 直接输出答案。其它网关不带这个字段。
+    if llm.get("provider") == "xpark":
+        payload["reasoning_effort"] = str(llm.get("reasoning_effort") or "none")
     timeout = float(llm.get("timeout") or 180)
     last_err = None
-    for attempt in range(2):
+    for _attempt in range(3):
         try:
             with httpx.Client(timeout=timeout) as client:
                 r = client.post(url, headers=headers, json=payload)
-                if r.status_code == 400 and attempt == 0:
+                if r.status_code == 400 and payload.get("reasoning_effort") and "reasoning_effort" in r.text:
+                    payload.pop("reasoning_effort", None)
+                    continue
+                if r.status_code == 400 and "response_format" in payload:
                     payload.pop("response_format", None)  # 网关不支持 json mode
                     continue
                 r.raise_for_status()
                 data = r.json()
                 text = data["choices"][0]["message"]["content"]
+                if not text:
+                    raise RuntimeError("文本模型返回内容为空")
                 return _normalize(_extract_json(text), episodes, shots)
         except Exception as exc:  # noqa: BLE001
             last_err = exc
             time.sleep(1.5)
-    raise RuntimeError(f"文本模型调用失败：{last_err}")
+    raise RuntimeError(f"文本模型调用失败（{url}）：{last_err}")
 
 
 def load_story(text: str, episodes: int, shots: int) -> dict:

@@ -12,13 +12,15 @@ PROJECTS_DIR = DATA_DIR / "projects"
 
 DEFAULTS: dict = {
     "llm": {
-        "provider": "local",             # local | deepseek | openai | mock
-        "base_url": "http://127.0.0.1:8000/v1",
+        "provider": "xpark",             # xpark | relay | deepseek | openai | mock
+        # 文本模型不在本机跑：默认调用 xpark（ARM64，128 GB 共享内存）上的 Qwen4 HTTP API
+        "base_url": "http://192.168.20.101:8000/v1",
         "api_key": "",
         "model": "Qwen4-35B-A3B",
+        "reasoning_effort": "none",      # 仅 xpark/Qwen4 用；关掉思考，直接输出剧本 JSON
         "temperature": 0.85,
-        "timeout": 3600,                 # 本地 qwen4 写 8 集约 8~10 分钟，留足长剧余量
-        "autostart_container": "qwen4-35b-vllm",
+        "timeout": 3600,
+        "language": "中文",
     },
     "media": {
         # local = 只走本地工作台(8100/gw)；doubao = 只走云端服务(8002)；auto = 先本地失败再回落

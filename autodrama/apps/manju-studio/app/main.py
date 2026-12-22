@@ -340,12 +340,19 @@ class ConfigIn(BaseModel):
 # 文本模型预设：选好 provider 后 url/model 自动填好，只需填 Key。
 # deepseek-flash 即官方文档标注的 DeepSeek-V4.1-Flash-1017。
 LLM_PRESETS = {
-    "local": {
-        "label": "本地 Qwen4（内置默认，不联网）",
-        "base_url": "http://127.0.0.1:8000/v1",
+    "xpark": {
+        "label": "xpark Qwen4（内网 API，默认）",
+        "base_url": "http://192.168.20.101:8000/v1",
         "model": "Qwen4-35B-A3B",
         "key_url": "",
-        "hint": "本地 vLLM 常驻 8000，掉线会自动拉起容器，不需要密钥",
+        "hint": "调用 xpark（ARM64、128 GB 共享内存）上的 Qwen4，文本模型不占本机显存；本机只跑图片/视频模型",
+    },
+    "relay": {
+        "label": "中转站 zyc.token6688.com",
+        "base_url": "https://zyc.token6688.com/v1",
+        "model": "",
+        "key_url": "https://zyc.token6688.com",
+        "hint": "OpenAI 兼容中转站，填写在 zyc.token6688.com 申请的 Key 与模型名即可",
     },
     "deepseek": {
         "label": "DeepSeek 官方（内置默认）",
@@ -359,7 +366,7 @@ LLM_PRESETS = {
         "base_url": "",
         "model": "",
         "key_url": "",
-        "hint": "填网关地址与模型名，兼容任何 OpenAI 格式服务",
+        "hint": "填网关地址、模型名与 API Key，兼容任何 OpenAI 格式服务",
     },
     "mock": {
         "label": "mock（离线占位，不调用模型）",
