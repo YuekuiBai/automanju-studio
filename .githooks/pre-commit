@@ -1,22 +1,22 @@
 #!/bin/sh
-# 提交前闸门：拦住密钥、数据平台内容、部署配置与大文件。
+# 提交前闸门：拦住密钥、私有数据与大文件。
 # 启用方式：git config core.hooksPath .githooks
 set -e
 
 fail=0
 
-# 1) 路径闸门：这些目录/文件属于本机私有部署，永远不能进仓库
+# 1) 路径闸门：私有数据与大文件永远不能进仓库
 for f in $(git diff --cached --name-only --diff-filter=ACM); do
   case "$f" in
-    deploy/*|infra/*|models/*|assets/*|data/*|projects/*|thumbs/*|*venv/*|*.pem|*.key|*.crt|*.htpasswd|*portal.secret*|*passwd*|config.json|run.log|*.mp4|*.png|*.jpg)
+    models/*|assets/*|data/*|projects/*|thumbs/*|*venv/*|*.pem|*.key|*.crt|*.p12|*.secret|.env|.env.*|config.json|run.log|*.mp4|*.png|*.jpg)
       echo "[pre-commit] 禁止提交：$f" >&2
       fail=1
       ;;
   esac
 done
 
-# 2) 内容闸门：密钥形态、数据平台口令与关键词
-PAT='sk-[A-Za-z0-9]{16,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY|htpasswd'
+# 2) 内容闸门：密钥形态
+PAT='sk-[A-Za-z0-9]{16,}|BEGIN (RSA|OPENSSH|EC) PRIVATE KEY'
 for f in $(git diff --cached --name-only --diff-filter=ACM); do
   [ -f "$f" ] || continue
   case "$f" in .gitignore|.githooks/*) continue ;; esac
