@@ -20,6 +20,23 @@ SYSTEM = (
     "所有提示词字段必须用中文书写。"
 )
 
+# 编剧规则模块：prompts/modules/drama-craft.md，缺失时静默跳过，不影响出片
+_CRAFT_PATH = config.ROOT.parents[2] / "prompts" / "modules" / "drama-craft.md"
+_CRAFT_MAX = 4000
+_craft_text: str | None = None
+
+
+def drama_craft() -> str:
+    """读取竖屏漫剧编剧规则（只读一次，超长截断，避免挤占上下文）。"""
+    global _craft_text
+    if _craft_text is None:
+        try:
+            _craft_text = _CRAFT_PATH.read_text(encoding="utf-8").strip()[:_CRAFT_MAX]
+        except OSError:
+            _craft_text = ""
+    return _craft_text
+
+
 SCHEMA_HINT = """只返回一个 JSON 对象，字段结构如下：
 {
   "title": "剧名",
@@ -72,7 +89,11 @@ def build_messages(idea: str, style: str, lang: str, episodes: int, shots: int,
         f"Episodes: {episodes}\n\n"
         + hint
     )
-    return [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]
+    system = SYSTEM
+    craft = drama_craft()
+    if craft:
+        system = SYSTEM + "\n\n" + craft
+    return [{"role": "system", "content": system}, {"role": "user", "content": user}]
 
 
 def _extract_json(text: str) -> dict:
