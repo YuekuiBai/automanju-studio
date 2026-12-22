@@ -3,3 +3,5 @@ uvicorn[standard]
 httpx
 pillow
 imageio-ffmpeg
+aiohttp
+python-multipart
