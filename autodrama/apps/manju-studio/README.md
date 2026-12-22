@@ -18,7 +18,7 @@
 - **文本模型**（写剧本/分镜）走 OpenAI 兼容 HTTP 接口，可以和生成节点分开部署；生成节点只跑图片/视频模型。
 - **图片/视频模型**由本地工作台提供。直连方式：`media.tela_http = true`，`tela_base_url = http://127.0.0.1:8767`，`tela_api_key` 填本地服务的密钥；默认 20 步、不挂 LoRA。
 
-### 方式一：自建或局域网推理服务（默认）
+### 方式一：自建或局域网推理服务
 
 - Base URL：`http://<文本模型地址>:8000/v1`
 - 模型名：按实际部署填写
@@ -26,7 +26,7 @@
 - 默认带 `reasoning_effort: "none"` 关闭思考，直接输出剧本 JSON
 
 ```json
-{ "provider": "local", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
+{ "provider": "openai", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
 ```
 
 ### 方式二：云端 OpenAI 兼容网关
@@ -55,7 +55,7 @@ start.bat     :: 启动，浏览器打开 http://127.0.0.1:8100
 
 | 分组 | 字段 | 说明 |
 |---|---|---|
-| llm | provider | `local` 自建/局域网推理（默认）；`relay` 任意 OpenAI 兼容网关；`deepseek`；`openai`；`mock` 离线 |
+| llm | provider | `openai` 任意 OpenAI 兼容服务（含局域网推理）；`relay` 云端中转；`deepseek`；`mock` 离线 |
 | llm | base_url / api_key / model | 填文本模型地址、Key 与模型名；本地推理留空 Key，云端网关填网关签发的 Key |
 | media | base_url | 云端媒体服务地址，默认 `http://127.0.0.1:8012` |
 | media | api_key | 云端媒体服务的 API Key |

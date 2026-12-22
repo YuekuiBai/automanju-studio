@@ -13,7 +13,7 @@
 
 ## 文本模型接入
 
-### 方式一：自建或局域网推理服务（默认）
+### 方式一：自建或局域网推理服务
 
 - Base URL：`http://<文本模型地址>:8000/v1`
 - 模型名：按实际部署填写
@@ -21,7 +21,7 @@
 - 配置示例（`reasoning_effort: none` 关闭思考，直接输出剧本 JSON）：
 
 ```json
-{ "provider": "local", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
+{ "provider": "openai", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
 ```
 
 ### 方式二：云端 OpenAI 兼容网关
