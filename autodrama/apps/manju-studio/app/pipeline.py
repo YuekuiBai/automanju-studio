@@ -683,6 +683,9 @@ def _videos(cfg: dict, pid: str, shots: list[dict]) -> None:
     total = max(1, len(shots))
     meta = _meta(db.get_project(pid) or {})
     steps, multi_ref = _video_policy(meta)
+    if cfg["media"].get("tela_http"):
+        # 直连 Tela 时默认不挂 LoRA，至少按 20 步满血运行（8 步只作带 LoRA 的测试档）
+        steps = max(steps, int(cfg["media"].get("tela_video_steps") or 20))
     style_lora = str(meta.get("style_lora") or "none")
     vid_provider = str(cfg["media"].get("video_provider")
                        or cfg["media"].get("provider") or "auto").lower()

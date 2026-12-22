@@ -268,7 +268,7 @@ def _tela_http_video(cfg: dict, prompt: str, out_path: Path, first_frame: Path |
         "size": size,
         "frames": frames,
         "audio": "generate",
-        "steps": int(steps or media.get("tela_video_steps") or 20),
+        "steps": max(int(steps or 0), int(media.get("tela_video_steps") or 20)),
         "sampler": "euler",
         "cfg": 1.0,
         "options": list(TELA_HTTP_VIDEO_OPTIONS),
