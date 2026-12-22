@@ -35,6 +35,8 @@ DEFAULTS: dict = {
         "tela_image_model": "minimax-h3-image-int4.safetensors",
         "tela_video_model": "minimax-h3-fl2va-int4.safetensors",
         "tela_video_steps": 20,
+        "tela_image_size": "",          # 留空按 2K 比例表；可写死如 1152x2048
+        "tela_negative_prompt": "",     # 留空用默认负面提示词（仅生图，经 prompt-neg= 传入）
         "local_image_engine": "tela",    # tela | flux3
         "local_video_engine": "tela",    # tela | ltx | seedance(云端)
         "local_video_tier": "fast",

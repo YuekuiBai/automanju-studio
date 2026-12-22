@@ -205,10 +205,17 @@ def _local_base(cfg: dict) -> str:
 # ---- Tela HTTP 服务直连（media.tela_http = true 时启用） ----
 # 适用于 Tela `serve` 已常驻的部署：图像 /v1/images/generations（带参考图走 /edits），
 # 视频 /v1/videos 异步任务 + 轮询 + /content 下载。默认 20 步、不挂 LoRA。
-TELA_HTTP_SIZES = {
+# 视频：本地 FL2VA/Ref2VA 最大只到 768p，9:16 为 768x1344
+TELA_HTTP_VIDEO_SIZES = {
     "16:9": "1344x768", "9:16": "768x1344", "1:1": "1024x1024",
     "4:3": "1152x864", "3:4": "864x1152", "21:9": "1344x576",
 }
+# 图片：H3-Image 静帧可到 16.82MP，这里统一按 2K 生成（约 2.36MP）
+TELA_HTTP_IMAGE_SIZES = {
+    "16:9": "2048x1152", "9:16": "1152x2048", "1:1": "2048x2048",
+    "4:3": "2048x1536", "3:4": "1536x2048", "21:9": "2048x896",
+}
+TELA_DEFAULT_NEGATIVE = "模糊，低清晰度，噪点，水印，文字乱码，多余手指，五官变形，透视错误"
 TELA_HTTP_VIDEO_OPTIONS = ["lora=none", "spark=on", "shift=6/3", "step-cache=liteca", "spectral=on"]
 
 
@@ -225,14 +232,18 @@ def _tela_http_image(cfg: dict, prompt: str, out_path: Path, ratio: str,
                      refs: list[Path] | None = None) -> Path:
     media = cfg["media"]
     base = _tela_base(cfg)
-    size = TELA_HTTP_SIZES.get(ratio, "768x1344")
+    size = str(media.get("tela_image_size") or TELA_HTTP_IMAGE_SIZES.get(ratio) or "1152x2048")
+    neg = str(media.get("tela_negative_prompt") or TELA_DEFAULT_NEGATIVE).strip()
+    options = ["lora=none"]
+    if neg:
+        options.append("prompt-neg=" + neg)
     body = {
         "model": str(media.get("tela_image_model") or "minimax-h3-image-int4.safetensors"),
         "prompt": prompt,
         "size": size,
         "n": 1,
         "response_format": "b64_json",
-        "options": ["lora=none"],
+        "options": options,
     }
     endpoint = "/v1/images/generations"
     urls = _unique_data_urls([Path(p) for p in (refs or []) if p and Path(p).exists()], limit=3)
@@ -260,7 +271,7 @@ def _tela_http_video(cfg: dict, prompt: str, out_path: Path, first_frame: Path |
                      last_frame: Path | None = None, style_lora: str = "none") -> Path:
     media = cfg["media"]
     base = _tela_base(cfg)
-    size = TELA_HTTP_SIZES.get(ratio, "768x1344")
+    size = TELA_HTTP_VIDEO_SIZES.get(ratio, "768x1344")
     frames = max(25, round(int(duration) * 24))
     body = {
         "model": str(media.get("tela_video_model") or "minimax-h3-fl2va-int4.safetensors"),
