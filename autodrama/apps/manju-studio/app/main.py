@@ -518,7 +518,7 @@ async def set_config(body: ConfigIn):
         for k, v in incoming.items():
             if k.endswith("_set"):
                 continue
-            if k in ("api_key", "admin_key") and (v == "" or set(v) == {"*"}):
+            if k in ("api_key", "admin_key", "tela_api_key") and (v == "" or set(v) == {"*"}):
                 continue  # 空值/脱敏占位不覆盖
             cfg[section][k] = v
     config.save(cfg)

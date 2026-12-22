@@ -12,6 +12,12 @@
   "media": {
     "provider": "local",
     "local_base_url": "http://127.0.0.1:8100/gw",
+    "tela_http": false,
+    "tela_base_url": "http://127.0.0.1:8767",
+    "tela_api_key": "",
+    "tela_image_model": "minimax-h3-image-int4.safetensors",
+    "tela_video_model": "minimax-h3-fl2va-int4.safetensors",
+    "tela_video_steps": 20,
     "local_image_engine": "tela",
     "image_steps": 6,
     "local_video_engine": "tela",

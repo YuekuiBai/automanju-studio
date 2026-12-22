@@ -26,6 +26,13 @@ DEFAULTS: dict = {
         "image_provider": "local",
         "video_provider": "local",
         "local_base_url": "http://127.0.0.1:8100/gw",
+        # true = 「本地」后端改为直连 Tela HTTP 服务（serve 常驻模式），默认走 /gw 工作台
+        "tela_http": False,
+        "tela_base_url": "http://127.0.0.1:8767",
+        "tela_api_key": "",
+        "tela_image_model": "minimax-h3-image-int4.safetensors",
+        "tela_video_model": "minimax-h3-fl2va-int4.safetensors",
+        "tela_video_steps": 20,
         "local_image_engine": "tela",    # tela | flux3
         "local_video_engine": "tela",    # tela | ltx | seedance(云端)
         "local_video_tier": "fast",
@@ -95,6 +102,9 @@ def public(cfg: dict) -> dict:
     ak = out.get("media", {}).get("admin_key") or ""
     out["media"]["admin_key"] = ("*" * 8 + ak[-4:]) if ak else ""
     out["media"]["admin_key_set"] = bool(ak)
+    tk = out.get("media", {}).get("tela_api_key") or ""
+    out["media"]["tela_api_key"] = ("*" * 8 + tk[-4:]) if tk else ""
+    out["media"]["tela_api_key_set"] = bool(tk)
     return out
 
 

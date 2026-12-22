@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import io
+import os
 import subprocess
 import time
 from contextlib import contextmanager
@@ -144,6 +145,8 @@ def generate_image(cfg: dict, prompt: str, out_path: Path, refs: list[Path] | No
 def _tela_image(cfg: dict, prompt: str, out_path: Path, ratio: str | None = None) -> Path:
     """经 /gw 调用本地 tela H3-Image 生图（云端链路的保底通道）。"""
     media = cfg["media"]
+    if media.get("tela_http"):
+        return _tela_http_image(cfg, prompt, out_path, str(ratio or media.get("ratio") or "9:16"))
     base = _local_base(cfg)
     ratio = ratio or str(media.get("ratio") or "16:9")
     width, height = IMAGE_SIZES.get(ratio, (2048, 2048))
@@ -199,9 +202,117 @@ def _local_base(cfg: dict) -> str:
     return str(media.get("local_base_url") or "http://127.0.0.1:8100/gw").rstrip("/")
 
 
+# ---- Tela HTTP 服务直连（media.tela_http = true 时启用） ----
+# 适用于 Tela `serve` 已常驻的部署：图像 /v1/images/generations（带参考图走 /edits），
+# 视频 /v1/videos 异步任务 + 轮询 + /content 下载。默认 20 步、不挂 LoRA。
+TELA_HTTP_SIZES = {
+    "16:9": "1344x768", "9:16": "768x1344", "1:1": "1024x1024",
+    "4:3": "1152x864", "3:4": "864x1152", "21:9": "1344x576",
+}
+TELA_HTTP_VIDEO_OPTIONS = ["lora=none", "spark=on", "shift=6/3", "step-cache=liteca", "spectral=on"]
+
+
+def _tela_base(cfg: dict) -> str:
+    return str(cfg["media"].get("tela_base_url") or "http://127.0.0.1:8767").rstrip("/")
+
+
+def _tela_headers(cfg: dict) -> dict:
+    key = str(cfg["media"].get("tela_api_key") or os.environ.get("TELA_API_KEY") or "local")
+    return {"Authorization": "Bearer " + key}
+
+
+def _tela_http_image(cfg: dict, prompt: str, out_path: Path, ratio: str,
+                     refs: list[Path] | None = None) -> Path:
+    media = cfg["media"]
+    base = _tela_base(cfg)
+    size = TELA_HTTP_SIZES.get(ratio, "768x1344")
+    body = {
+        "model": str(media.get("tela_image_model") or "minimax-h3-image-int4.safetensors"),
+        "prompt": prompt,
+        "size": size,
+        "n": 1,
+        "response_format": "b64_json",
+        "options": ["lora=none"],
+    }
+    endpoint = "/v1/images/generations"
+    urls = _unique_data_urls([Path(p) for p in (refs or []) if p and Path(p).exists()], limit=3)
+    if urls:
+        endpoint = "/v1/images/edits"
+        body["images"] = urls
+    with httpx.Client(timeout=1800, headers=_tela_headers(cfg)) as client, _gpu_slot("image", out_path):
+        resp = client.post(base + endpoint, json=body)
+        if resp.status_code != 200:
+            raise MediaError(f"Tela 生图失败 HTTP {resp.status_code}: {_http_error(resp)}")
+        data = resp.json()
+        item = (data.get("data") or [{}])[0]
+        raw = base64.b64decode(item["b64_json"]) if item.get("b64_json") else None
+        if raw is None and item.get("url"):
+            raw = client.get(item["url"], timeout=300).content
+        if not raw:
+            raise MediaError("Tela 生图返回里没有图片数据")
+    out_path.write_bytes(raw)
+    return out_path
+
+
+def _tela_http_video(cfg: dict, prompt: str, out_path: Path, first_frame: Path | None,
+                     refs: list[Path] | None, duration: int, ratio: str,
+                     steps: int | None = None, multi_ref: bool = False,
+                     last_frame: Path | None = None, style_lora: str = "none") -> Path:
+    media = cfg["media"]
+    base = _tela_base(cfg)
+    size = TELA_HTTP_SIZES.get(ratio, "768x1344")
+    frames = max(25, round(int(duration) * 24))
+    body = {
+        "model": str(media.get("tela_video_model") or "minimax-h3-fl2va-int4.safetensors"),
+        "prompt": prompt,
+        "size": size,
+        "frames": frames,
+        "audio": "generate",
+        "steps": int(steps or media.get("tela_video_steps") or 20),
+        "sampler": "euler",
+        "cfg": 1.0,
+        "options": list(TELA_HTTP_VIDEO_OPTIONS),
+    }
+    if first_frame and Path(first_frame).exists():
+        body["first_frame"] = _data_url(Path(first_frame))
+    if last_frame and Path(last_frame).exists():
+        body["last_frame"] = _data_url(Path(last_frame))
+    if multi_ref and refs:
+        extra = _unique_data_urls([Path(p) for p in refs if p], limit=3)
+        if extra:
+            body["refs"] = extra
+    timeout = float(media.get("video_timeout") or 1200)
+    with httpx.Client(timeout=120, headers=_tela_headers(cfg)) as client, _gpu_slot("video", out_path):
+        resp = client.post(base + "/v1/videos", json=body)
+        if resp.status_code not in (200, 202):
+            raise MediaError(f"Tela 生视频失败 HTTP {resp.status_code}: {_http_error(resp)}")
+        tid = (resp.json() or {}).get("id")
+        if not tid:
+            raise MediaError(f"Tela 视频受理返回异常: {resp.text[:200]}")
+        deadline = time.time() + timeout
+        while time.time() < deadline:
+            time.sleep(5)
+            r = client.get(f"{base}/v1/videos/{tid}")
+            if r.status_code != 200:
+                continue
+            info = r.json()
+            status = info.get("status")
+            if status == "completed":
+                fr = client.get(f"{base}/v1/videos/{tid}/content", timeout=300)
+                if fr.status_code != 200:
+                    raise MediaError(f"下载 Tela 视频失败 HTTP {fr.status_code}")
+                out_path.write_bytes(fr.content)
+                return out_path
+            if status == "failed":
+                raise MediaError("Tela 视频生成失败：" + str(info.get("error") or "")[:300])
+    raise MediaError("Tela 视频生成超时")
+
+
 def _local_image(cfg: dict, prompt: str, out_path: Path, ratio: str,
                  refs: list[Path] | None = None) -> Path:
     media = cfg["media"]
+    if media.get("tela_http"):
+        return _tela_http_image(cfg, prompt, out_path, ratio, refs)
     base = _local_base(cfg)
     engine = media.get("local_image_engine") or "tela"
     # 生图不降档：tela H3-Image 是 6 步 PDD 蒸馏，6 步就是满血；flux3 固定 30 步。
@@ -242,6 +353,10 @@ def _local_video(cfg: dict, prompt: str, out_path: Path, first_frame: Path | Non
                  steps: int | None = None, multi_ref: bool = False,
                  last_frame: Path | None = None, style_lora: str = "none") -> Path:
     media = cfg["media"]
+    if media.get("tela_http"):
+        return _tela_http_video(cfg, prompt, out_path, first_frame, refs, duration, ratio,
+                                steps=steps, multi_ref=multi_ref, last_frame=last_frame,
+                                style_lora=style_lora)
     base = _local_base(cfg)
     payload = {
         "engine": media.get("local_video_engine") or "h3",
