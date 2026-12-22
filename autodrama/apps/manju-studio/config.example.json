@@ -1,7 +1,7 @@
 {
   "llm": {
-    "provider": "xpark",
-    "base_url": "http://192.168.20.101:8000/v1",
+    "provider": "local",
+    "base_url": "http://127.0.0.1:8000/v1",
     "api_key": "",
     "model": "Qwen4-35B-A3B",
     "reasoning_effort": "none",

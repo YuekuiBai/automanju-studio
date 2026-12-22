@@ -1,6 +1,6 @@
 """文本模型适配器：OpenAI 兼容 HTTP 网关。
 
-默认调用 xpark 上的 Qwen4（http://192.168.20.101:8000/v1，模型 Qwen4-35B-A3B）；
+默认调用局域网或另一台机器上的文本模型（地址与模型名可配）；
 也可以换成 DeepSeek 官方或任意 OpenAI 兼容网关。本机不加载文本模型。
 """
 from __future__ import annotations
@@ -101,9 +101,9 @@ def generate_story(cfg: dict, idea: str, style: str, lang: str,
         "temperature": float(llm.get("temperature") or 0.85),
         "response_format": {"type": "json_object"},
     }
-    # xpark 上的 Qwen4（vLLM）默认会开思考，剧本 JSON 会变慢且可能被思考占满；
+    # 自建推理服务（vLLM 等）默认会开思考，剧本 JSON 会变慢且可能被思考占满；
     # 传 reasoning_effort=none 直接输出答案。其它网关不带这个字段。
-    if llm.get("provider") == "xpark":
+    if llm.get("provider") == "local":
         payload["reasoning_effort"] = str(llm.get("reasoning_effort") or "none")
     timeout = float(llm.get("timeout") or 180)
     last_err = None

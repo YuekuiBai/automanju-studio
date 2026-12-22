@@ -13,9 +13,9 @@
 
 ## 文本模型接入
 
-设置页提供三种服务商：`xpark`（局域网推理，默认）、`deepseek`（DeepSeek 官方）、`openai`（自定义 OpenAI 兼容网关）。
+设置页提供三种服务商：`local`（局域网推理，默认）、`deepseek`（DeepSeek 官方）、`openai`（自定义 OpenAI 兼容网关）。
 
-### 方式一：局域网推理服务（默认 `xpark`）
+### 方式一：局域网推理服务（默认 `local`）
 
 - Base URL：`http://<文本模型地址>:8000/v1`
 - 模型名：按实际部署填写
@@ -23,7 +23,7 @@
 - 配置示例（`reasoning_effort: none` 关闭思考，直接输出剧本 JSON）：
 
 ```json
-{ "provider": "xpark", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
+{ "provider": "local", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
 ```
 
 ### 方式二：云端 OpenAI 兼容模型

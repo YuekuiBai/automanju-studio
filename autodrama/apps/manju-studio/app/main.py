@@ -340,12 +340,12 @@ class ConfigIn(BaseModel):
 # 文本模型预设：选好 provider 后 url/model 自动填好，只需填 Key。
 # deepseek-flash 即官方文档标注的 DeepSeek-V4.1-Flash-1017。
 LLM_PRESETS = {
-    "xpark": {
-        "label": "xpark Qwen4（内网 API，默认）",
-        "base_url": "http://192.168.20.101:8000/v1",
+    "local": {
+        "label": "局域网推理（内网 API，默认）",
+        "base_url": "http://127.0.0.1:8000/v1",
         "model": "Qwen4-35B-A3B",
         "key_url": "",
-        "hint": "调用 xpark（ARM64、128 GB 共享内存）上的 Qwen4，文本模型不占本机显存；本机只跑图片/视频模型",
+        "hint": "调用局域网或另一台机器上的文本模型，不占用本机显存；本机只跑图片/视频模型",
     },
     "deepseek": {
         "label": "DeepSeek 官方",

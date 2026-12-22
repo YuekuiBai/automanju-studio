@@ -12,12 +12,12 @@ PROJECTS_DIR = DATA_DIR / "projects"
 
 DEFAULTS: dict = {
     "llm": {
-        "provider": "xpark",             # xpark | deepseek | openai
-        # 文本模型不在本机跑：默认调用 xpark（ARM64，128 GB 共享内存）上的 Qwen4 HTTP API
-        "base_url": "http://192.168.20.101:8000/v1",
+        "provider": "local",             # local | deepseek | openai
+        # 文本模型可以和生成节点分开部署：默认调用局域网或另一台机器上的 HTTP API
+        "base_url": "http://127.0.0.1:8000/v1",
         "api_key": "",
         "model": "Qwen4-35B-A3B",
-        "reasoning_effort": "none",      # 仅 xpark/Qwen4 用；关掉思考，直接输出剧本 JSON
+        "reasoning_effort": "none",      # 仅局域网/自建模型用；关掉思考，直接输出剧本 JSON
         "temperature": 0.85,
         "timeout": 3600,
         "language": "中文",

@@ -20,7 +20,7 @@
 
 设置页提供三种文本模型服务商：
 
-### 方式一：局域网推理服务（默认 `xpark`）
+### 方式一：局域网推理服务（默认 `local`）
 
 - Base URL：`http://<文本模型地址>:8000/v1`
 - 模型名：按实际部署填写
@@ -28,7 +28,7 @@
 - 默认带 `reasoning_effort: "none"` 关闭思考，直接输出剧本 JSON
 
 ```json
-{ "provider": "xpark", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
+{ "provider": "local", "base_url": "http://<文本模型地址>:8000/v1", "api_key": "", "model": "<模型名>", "reasoning_effort": "none" }
 ```
 
 ### 方式二：DeepSeek 官方
@@ -62,8 +62,8 @@ python -m uvicorn app.main:app --host 0.0.0.0 --port 8100
 
 | 分组 | 字段 | 说明 |
 |---|---|---|
-| llm | provider | `xpark` 局域网推理（默认）；`deepseek` DeepSeek 官方；`openai` 自定义兼容网关 |
-| llm | base_url / api_key / model | `xpark` 填局域网推理地址与模型名，`api_key` 通常留空；`deepseek` 用内置地址和模型，填 Key；`openai` 三项都按网关填 |
+| llm | provider | `local` 局域网推理（默认）；`deepseek` DeepSeek 官方；`openai` 自定义兼容网关 |
+| llm | base_url / api_key / model | `local` 填局域网推理地址与模型名，`api_key` 通常留空；`deepseek` 用内置地址和模型，填 Key；`openai` 三项都按网关填 |
 | media | provider | `local`（默认，本机 Tela）或云端媒体服务 |
 | media | tela_http | `true` 时直连 Tela HTTP 服务 |
 | media | tela_base_url / tela_api_key | Tela 地址（默认 `http://127.0.0.1:8767`）与 Bearer 密钥 |

@@ -600,7 +600,7 @@
     <div class="sect-head"><b>文本模型</b><span>剧本 · 分镜</span></div>
     <div class="fld"><label>服务商</label>
       <select id="cfProvider">
-        <option value="xpark">xpark Qwen4（内网 API，默认）</option>
+        <option value="local">局域网推理（内网 API，默认）</option>
         <option value="deepseek">DeepSeek 官方</option>
         <option value="openai">自定义兼容网关</option>
       </select>
@@ -888,21 +888,21 @@ let tt; function toast(m){ const t=$("#toast"); t.textContent=m; t.classList.add
 
 /* 设置 */
 const PRESETS = {
-  xpark:{ base_url:"http://192.168.20.101:8000/v1", model:"Qwen4-35B-A3B", key_url:"",
-          hint:"调用 xpark（ARM64、128 GB 共享内存）上的 Qwen4；文本模型不占本机显存，本机只跑图片/视频模型" },
+  local:{ base_url:"http://127.0.0.1:8000/v1", model:"Qwen4-35B-A3B", key_url:"",
+          hint:"调用局域网或另一台机器上的文本模型，不占用本机显存，本机只跑图片/视频模型" },
   deepseek:{ base_url:"https://api.deepseek.com", model:"deepseek-flash",
              key_url:"https://platform.deepseek.com/api_keys",
              hint:"内置为深度求索 V4.1 闪速版，只需填入 API Key 即可使用" },
   openai:{ base_url:"", model:"", key_url:"", hint:"填写网关地址、模型名与 API Key，兼容主流对话接口格式" },
 };
 function applyPreset(){
-  const pv = $("#cfProvider").value, pr = PRESETS[pv] || PRESETS.xpark;
+  const pv = $("#cfProvider").value, pr = PRESETS[pv] || PRESETS.local;
   $("#cfHint").textContent = pr.hint;
   const k = $("#cfKeyHint");
   k.innerHTML = pr.key_url ? `还没有密钥？<a href="${pr.key_url}" target="_blank" rel="noreferrer">前往申请 →</a>` : "";
-  if (pv === "xpark"){ $("#cfBase").value = pr.base_url; $("#cfModel").value = pr.model; }
+  if (pv === "local"){ $("#cfBase").value = pr.base_url; $("#cfModel").value = pr.model; }
   if (pv === "deepseek"){ $("#cfBase").value = pr.base_url; $("#cfModel").value = pr.model; }
-  $("#cfKey").disabled = (pv === "xpark");
+  $("#cfKey").disabled = (pv === "local");
   // 自定义网关保留用户已填的地址/模型，不做覆盖
 }
 $("#cfProvider").onchange = applyPreset;
@@ -928,8 +928,8 @@ $("#settingsBtn").onclick = async () => {
   try {
     const cfg = await (await fetch("/api/config")).json();
     const llm = cfg.llm||{}, media = cfg.media||{};
-    let pv = llm.provider || "xpark";
-    if (!PRESETS[pv]) pv = "xpark";
+    let pv = llm.provider || "local";
+    if (!PRESETS[pv]) pv = "local";
     $("#cfProvider").value = pv;
     $("#cfBase").value = llm.base_url || "";
     $("#cfKey").value = ""; $("#cfKey").placeholder = llm.api_key_set ? "已设置（留空不修改）" : "sk-...";
