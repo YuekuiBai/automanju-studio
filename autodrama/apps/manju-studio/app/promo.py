@@ -27,7 +27,7 @@ from pathlib import Path
 import httpx
 from PIL import Image
 
-from . import config, db, llm as llm_mod, media, pipeline, stock
+from . import config, db, media, pipeline, stock
 
 FPS = 24
 CHAPTER_FRAMES = (226, 260, 260, 226, 243, 226)
@@ -253,10 +253,8 @@ def _user_prompt(project: dict) -> str:
 
 def _chat(cfg: dict, project: dict, system: str = SYSTEM, extra: str = "") -> dict:
     llm = cfg["llm"]
-    if llm.get("provider") == "mock" or not llm.get("base_url"):
-        raise RuntimeError("宣传片需要文本模型：当前配置是 mock，请先在设置里选一个可用模型")
-    if llm.get("provider") == "local":
-        llm_mod.ensure_local_llm(llm)
+    if not llm.get("base_url"):
+        raise RuntimeError("宣传片需要文本模型：请先在设置里配置可用的文本模型")
     url = str(llm["base_url"]).rstrip("/") + "/chat/completions"
     headers = {"Content-Type": "application/json"}
     if llm.get("api_key"):

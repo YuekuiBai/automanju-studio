@@ -12,7 +12,7 @@ PROJECTS_DIR = DATA_DIR / "projects"
 
 DEFAULTS: dict = {
     "llm": {
-        "provider": "xpark",             # xpark | relay | deepseek | openai | mock
+        "provider": "xpark",             # xpark | deepseek | openai
         # 文本模型不在本机跑：默认调用 xpark（ARM64，128 GB 共享内存）上的 Qwen4 HTTP API
         "base_url": "http://192.168.20.101:8000/v1",
         "api_key": "",

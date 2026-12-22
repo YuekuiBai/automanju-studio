@@ -1,7 +1,7 @@
-"""文本模型适配器：OpenAI 兼容 HTTP 网关 + 离线 mock。
+"""文本模型适配器：OpenAI 兼容 HTTP 网关。
 
 默认调用 xpark 上的 Qwen4（http://192.168.20.101:8000/v1，模型 Qwen4-35B-A3B）；
-也可以换成中转站或任意 OpenAI 兼容网关。本机不加载文本模型。
+也可以换成 DeepSeek 官方或任意 OpenAI 兼容网关。本机不加载文本模型。
 """
 from __future__ import annotations
 
@@ -88,8 +88,8 @@ def _extract_json(text: str) -> dict:
 def generate_story(cfg: dict, idea: str, style: str, lang: str,
                    episodes: int, shots: int, duration: int = 15) -> dict:
     llm = cfg["llm"]
-    if llm.get("provider") == "mock" or not llm.get("base_url"):
-        return _mock_story(idea, style, lang, episodes, shots)
+    if not llm.get("base_url"):
+        raise RuntimeError("未配置文本模型服务地址")
 
     url = llm["base_url"].rstrip("/") + "/chat/completions"
     headers = {"Content-Type": "application/json"}
@@ -161,62 +161,3 @@ def _normalize(story: dict, episodes: int, shots: int) -> dict:
         })
     story["episodes"] = eps_out
     return story
-
-
-def _mock_story(idea: str, style: str, lang: str, episodes: int, shots: int) -> dict:
-    base = (idea or "a girl finds a glowing seed").strip()
-    scene_pool = [
-        ("Rain Alley", "空镜，夜晚霓虹小巷，湿润柏油路面，粉蓝双色招牌，电影级布光"),
-        ("Rooftop", "空镜，霓虹城市上空的天台，黎明光线，天线林立，广角"),
-        ("Old Bookshop", "空镜，落满灰尘的旧书店，暖色台灯，浮尘，书架"),
-    ]
-    shots_tpl = [
-        ("The protagonist steps into frame and notices something glowing.",
-         "medium shot, slow push in",
-         "image_prompt: 主角站在{scene}中，地面有发光物体，电影级主光，中景",
-         "video_prompt: 她缓缓蹲下伸手去够发光物，镜头缓慢推近，尘埃浮动"),
-        ("The glow reacts and reveals a hidden symbol.",
-         "close up, slight orbit",
-         "image_prompt: 她掌心的发光物特写，符号光芒映在脸上，近景",
-         "video_prompt: 光芒脉动，符号缓缓旋转，镜头轻微环绕，火花飞散"),
-        ("She looks up as the world shifts around her.",
-         "wide shot, crane up",
-         "image_prompt: 主角位于{scene}中央，环境被光带扭曲，广角",
-         "video_prompt: 环境向外泛起涟漪，镜头升高，光粒上升"),
-        ("A cliffhanger beat: someone is watching.",
-         "over the shoulder, static",
-         "image_prompt: {scene}远处有剪影注视着主角，浅景深，过肩镜头",
-         "video_prompt: 剪影微微侧头，前景主角愣住，镜头缓慢推近"),
-    ]
-    scenes = [{"name": n, "prompt": p} for n, p in scene_pool[:2]]
-    chars = [
-        {"name": "Lin", "role": "protagonist",
-         "appearance": "18-year-old girl, silver bob hair, amber eyes, black techwear jacket",
-         "personality": "curious, stubborn",
-         "prompt": "电影感动漫风格，18 岁东亚少女，银灰色短发，琥珀色眼睛，黑色机能夹克带反光条，全身像，纯灰色背景，边缘光，无文字"},
-        {"name": "The Watcher", "role": "antagonist",
-         "appearance": "tall figure in a long dark coat, face hidden by a wide hat",
-         "personality": "silent, patient",
-         "prompt": "电影感动漫风格，高个身影穿深色长风衣戴宽檐帽，面部在阴影中，全身像，纯灰色背景，无文字"},
-    ]
-    props = [
-        {"name": "Glowing Seed", "prompt": "电影感动漫风格，小型种子状晶体发出暖色微光，悬浮，深色纯色背景，无文字"},
-        {"name": "Old Compass", "prompt": "电影感动漫风格，黄铜指南针，玻璃有裂痕，俯视角度，纯色背景，无文字"},
-    ]
-    eps = []
-    for e in range(1, max(1, episodes) + 1):
-        items = []
-        for s in range(max(1, shots)):
-            t = shots_tpl[s % len(shots_tpl)]
-            sc = scenes[s % len(scenes)]["name"]
-            items.append({
-                "description": f"EP{e}-{s+1}: {t[0]}",
-                "camera": t[1],
-                "dialogue": ("This can't be real..." if s == 0 else ""),
-                "image_prompt": f"{style}，{t[2].format(scene=sc)}，角色 Lin 与参考图保持一致",
-                "video_prompt": t[3],
-            })
-        eps.append({"index": e, "title": f"Episode {e}: {base[:24]}",
-                    "summary": base, "shots": items})
-    return {"title": base[:40] or "Neon Seed", "logline": base,
-            "characters": chars, "props": props, "scenes": scenes, "episodes": eps}

@@ -347,15 +347,8 @@ LLM_PRESETS = {
         "key_url": "",
         "hint": "调用 xpark（ARM64、128 GB 共享内存）上的 Qwen4，文本模型不占本机显存；本机只跑图片/视频模型",
     },
-    "relay": {
-        "label": "中转站 zyc.token6688.com",
-        "base_url": "https://zyc.token6688.com/v1",
-        "model": "",
-        "key_url": "https://zyc.token6688.com",
-        "hint": "OpenAI 兼容中转站，填写在 zyc.token6688.com 申请的 Key 与模型名即可",
-    },
     "deepseek": {
-        "label": "DeepSeek 官方（内置默认）",
+        "label": "DeepSeek 官方",
         "base_url": "https://api.deepseek.com",
         "model": "deepseek-flash",
         "key_url": "https://platform.deepseek.com/api_keys",
@@ -367,13 +360,6 @@ LLM_PRESETS = {
         "model": "",
         "key_url": "",
         "hint": "填网关地址、模型名与 API Key，兼容任何 OpenAI 格式服务",
-    },
-    "mock": {
-        "label": "mock（离线占位，不调用模型）",
-        "base_url": "",
-        "model": "",
-        "key_url": "",
-        "hint": "不需要任何 Key，用于测试流程",
     },
 }
 
